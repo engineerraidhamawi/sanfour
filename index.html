@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 42007)
-Total output lines: 1632
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -655,7 +652,343 @@ async function downloadPassageImage(p){
   const W=1200,pad=92,ctx0=document.createElement('canvas').getContext('2d');if(!ctx0)throw new Error('canvas');
   ctx0.direction='rtl';
   const titleFont='800 58px Tajawal, sans-serif',bodyFont='400 43px Tajawal, sans-serif',lineH=72;
-  const titleLines=posterWrap(ctx0,p.title,760,titleFont),bodyLines=posterWrap(ctx0,p.text,W-pad*2-40,bodyFont),titleTop=290,titleH=Math.max(82,titleLines.length*74),bodyTop=titleTop+titleH+90,H=bodyTo…7007 tokens truncated….disabled=share.disabled=!active||!token.token;
+  const titleLines=posterWrap(ctx0,p.title,760,titleFont),bodyLines=posterWrap(ctx0,p.text,W-pad*2-40,bodyFont),titleTop=290,titleH=Math.max(82,titleLines.length*74),bodyTop=titleTop+titleH+90,H=bodyTop+bodyLines.length*lineH+190;
+  if(H>28000){alert('النص طويل جدًا لصورة واحدة. اختصريه أو قسّميه إلى مقاطع.');return;}
+  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');if(!ctx)throw new Error('canvas');
+  ctx.fillStyle='#fff9e9';ctx.fillRect(0,0,W,H);posterRoundRect(ctx,34,34,W-68,H-68,52,'#fffdf7','#eedda9');
+  const header=ctx.createLinearGradient(60,55,W-60,170);header.addColorStop(0,'#b9eee4');header.addColorStop(.56,'#fff0b5');header.addColorStop(1,'#ffd5d8');posterRoundRect(ctx,60,60,W-120,150,40,header);
+  ctx.direction='rtl';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle='#254b67';ctx.font='800 48px Tajawal, sans-serif';ctx.fillText('سنفور',W-pad,112);
+  ctx.font='700 28px Tajawal, sans-serif';ctx.fillStyle='#4c6572';ctx.fillText(`الصف ${GN[p.grade]||''} · المستوى ${ar(p.level||1)} · ${LN[p.level||1]||''}`,W-pad,165);
+  posterStar(ctx,125,92,23,'#ff9f43');posterStar(ctx,170,163,14,'#a56de2');posterBook(ctx,108,220);
+  posterRoundRect(ctx,250,235,W-330,titleH+88,34,'#fff0cb','#f1d78d');ctx.fillStyle='#2d3a4a';ctx.font=titleFont;ctx.textAlign='right';ctx.textBaseline='top';titleLines.forEach((line,i)=>ctx.fillText(line,W-pad-28,titleTop+i*74,760));
+  const storyH=bodyLines.length*lineH+76;posterRoundRect(ctx,pad,bodyTop,W-pad*2,storyH,34,'#ffffff','#d8eee9');
+  ctx.fillStyle='#1fa6a0';posterRoundRect(ctx,W-pad-16,bodyTop+26,8,storyH-52,4,'#1fa6a0');
+  ctx.font=bodyFont;ctx.fillStyle='#263b4a';ctx.textAlign='right';ctx.textBaseline='top';bodyLines.forEach((line,i)=>ctx.fillText(line,W-pad-44,bodyTop+38+i*lineH,W-pad*2-105));
+  const footY=bodyTop+storyH+48;posterStar(ctx,pad+30,footY+14,16,'#ffca3c');posterStar(ctx,W-pad-30,footY+14,16,'#ff7a59');ctx.font='700 28px Tajawal, sans-serif';ctx.fillStyle='#526c78';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('قرأتَ اليوم خطوة جديدة نحو النجاح! ⭐',W/2,footY+14);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('image');
+  const a=document.createElement('a'),url=URL.createObjectURL(blob),safe=(p.title||'قصة').replace(/[\\/:*?"<>|]/g,' ').trim().replace(/\s+/g,'-').slice(0,70)||'قصة';a.href=url;a.download=`${safe}-سنفور.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }catch(e){alert('تعذّر إنشاء الصورة. جرّبي مرة أخرى بعد تحميل الصفحة.');}
+}
+function openPassage(id){
+ if(!curSid){alert('أضف طالبًا أولًا من زر «+ طالب جديد».');return;}
+ P=allPassages().find(p=>p.id==id);
+ words=P.text.trim().split(/\s+/);errs=new Set();lastIdx=-1;mode='err';phase='idle';elapsed=0;audioURL=null;
+ lastBlob=null;aiPause=new Set();aiRep=new Set();aiSlow=new Set();aiTranscript='';$('aiOut').innerHTML='';$('behaviorReviewed').checked=false;$('behaviorReviewWrap').classList.add('hidden');
+ $('ptitle').textContent=P.title;
+ const image=validPassageImage(P.image);if(image){$('pimage').src=image;$('pimage').classList.remove('hidden');$('ptextToggle').classList.remove('hidden');$('ptextToggle').textContent='عرض الكلمات اللازمة للتقييم';$('ptext').classList.add('hidden');}else{$('pimage').removeAttribute('src');$('pimage').classList.add('hidden');$('ptextToggle').classList.add('hidden');$('ptext').classList.remove('hidden');}
+ $('rnote').textContent='الطالب: '+studentName(curSid)+' — اضغط «ابدأ القراءة» واطلب منه أن يقرأ بصوت مرتفع.';
+ $('startBtn').classList.remove('hidden');$('modeT').classList.remove('hidden');$('stopBtn').classList.add('hidden');$('sbtns').classList.add('hidden');$('modeBtn').classList.remove('sel');
+ modeLabel();renderWords();show('read');
+}
+function togglePassageText(){const hidden=$('ptext').classList.toggle('hidden');$('ptextToggle').textContent=hidden?'عرض الكلمات اللازمة للتقييم':'إخفاء كلمات التقييم';}
+function renderWords(){
+ $('ptext').innerHTML=words.map((w,i)=>`<span class="w ${errs.has(i)?'err':''} ${phase=='score'&&i==lastIdx?'last':''} ${phase=='score'&&i>lastIdx?'after':''} ${aiPause.has(i)?'aip':''} ${aiRep.has(i)?'air':''} ${aiSlow.has(i)?'ais':''}" onclick="tapWord(${i})">${esc(w)}</span>`).join(' ');
+}
+function tapWord(i){
+ if(phase!='score')return;
+ if(mode=='last'){lastIdx=i;mode='err';$('modeBtn').classList.remove('sel');
+  $('rnote').textContent='اضغطي على كل كلمة أخطأ فيها الطالب (تصبح برتقالية)، ثم اضغطي «احسب النتيجة».';}
+ else{errs.has(i)?errs.delete(i):errs.add(i);}
+ renderWords();
+}
+function toggleMode(){mode=mode=='last'?'err':'last';$('modeBtn').classList.toggle('sel',mode=='last');}
+async function startReading(){
+ phase='reading';chunks=[];rec=null;lastBlob=null;
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  rec=new MediaRecorder(stream);
+  rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{lastBlob=new Blob(chunks,{type:rec.mimeType});audioURL=URL.createObjectURL(lastBlob);stream.getTracks().forEach(t=>t.stop());};
+  rec.start();
+ }catch(e){rec=null;}
+ t0=Date.now();
+ $('startBtn').classList.add('hidden');$('modeT').classList.add('hidden');$('stopBtn').classList.remove('hidden');
+ const pre=rec?'🔴 جارٍ التسجيل… ':'التسجيل الصوتي غير متاح، لكن المؤقت يعمل. ';
+ $('rnote').textContent=pre+(timed?'اضغطي «انتهى» إذا أنهى الطالب النص قبل الوقت.':'لا يوجد حد زمني. اضغطي «انتهى» عندما يتوقف الطالب عن القراءة.');
+ tick=setInterval(()=>{
+  const s=Math.floor((Date.now()-t0)/1000);
+  if(timed){$('timer').textContent=ar(Math.max(60-s,0));if(s>=60)stopReading(true);}
+  else{$('timer').textContent=ar(s);if(s>=600)stopReading(true);}
+ },250);
+}
+function stopReading(timeUp){
+ if(phase!='reading')return;
+ clearInterval(tick);
+ elapsed=timeUp===true?(timed?60:600):Math.max(1,(Date.now()-t0)/1000);
+ if(rec&&rec.state!='inactive')rec.stop();
+ phase='score';
+ if(validPassageImage(P&&P.image)){$('ptext').classList.remove('hidden');$('ptextToggle').textContent='إخفاء كلمات التقييم';}
+ $('behaviorReviewWrap').classList.remove('hidden');$('behaviorReviewed').checked=false;
+ $('stopBtn').classList.add('hidden');$('sbtns').classList.remove('hidden');
+ if(timeUp!==true&&confirm('هل قرأ الطالب النص كاملًا حتى آخر كلمة؟')){
+  lastIdx=words.length-1;mode='err';$('modeBtn').classList.remove('sel');
+  $('rnote').textContent='اضغطي على كل كلمة أخطأ فيها الطالب (تصبح برتقالية)، ثم اضغطي «احسب النتيجة».';
+ }else{
+  lastIdx=-1;mode='last';$('modeBtn').classList.add('sel');
+  $('rnote').textContent='① اضغطي على آخر كلمة وصل إليها الطالب. ② ثم اضغطي على كل كلمة أخطأ فيها (تصبح برتقالية). ③ ثم اضغطي «احسب النتيجة».';
+ }
+ renderWords();
+}
+function calcResult(){
+ if(!$('behaviorReviewed').checked){alert('راجعي الكلمات وحددي العلامات إن وُجدت، ثم أكّدي المراجعة قبل حساب النتيجة.');return;}
+ if(lastIdx<0){alert('اضغطي أولًا على آخر كلمة قرأها الطالب.');return;}
+ const benchmarkEligible=elapsed>=15;
+ if(!benchmarkEligible&&!confirm('انتهت المحاولة قبل ١٥ ثانية. ستُحفظ كتدريب تقديري، ولن تدخل في الرسوم أو توصيات المستوى. ألغِي لإعادة القراءة في جلسة جديدة. هل تريدين المتابعة؟'))return;
+ const attempted=lastIdx+1, e=[...errs].filter(i=>i<=lastIdx).length, correct=attempted-e;
+ R={wcpm:Math.round(correct/elapsed*60),acc:Math.round(correct/attempted*100),correct,errors:e,secs:Math.round(elapsed),benchmarkEligible};
+ const target=TARGETS[P.grade][P.level-1], ok=R.wcpm>=target&&R.acc>=95;
+ $('resTitle').textContent=!R.benchmarkEligible?'نتيجة تقديرية — متابعة فقط':R.acc<90?'أحسنت المحاولة! واصل التدريب 🌱':ok?'قراءة رائعة! 🌟':'عمل جيد! استمر 💪';
+ $('wcpm').textContent=ar(R.wcpm);
+ $('wcpm').nextElementSibling.textContent=R.benchmarkEligible?'كلمة صحيحة في الدقيقة':'كلمة صحيحة في الدقيقة (تقديرية)';
+ $('rstats').innerHTML=stat('الدقة',ar(R.acc)+'٪')+stat('كلمات صحيحة',ar(correct))+stat('أخطاء',ar(e))+stat('الزمن',ar(R.secs)+' ث')+stat('الهدف المبدئي',ar(target))
+  +(!R.benchmarkEligible?'<p class="note" style="grid-column:1/-1;color:var(--c);font-weight:700">⚠️ نتيجة تقديرية: القراءة أقل من ١٥ ثانية، ولن تدخل في الرسوم أو توصيات المستوى.</p>':'');
+ if(audioURL){$('audio').src=audioURL;$('audio').classList.remove('hidden')}else{$('audio').classList.add('hidden')}
+ show('result');
+}
+function startQuestions(){qi=0;answers=[];renderQ();show('quiz');}
+function renderQ(){
+ const q=P.questions[qi];
+ $('qnum').textContent=`السؤال ${ar(qi+1)} من ${ar(P.questions.length)}`;
+ $('qProgressBar').style.width=Math.round((qi+1)/P.questions.length*100)+'%';
+ $('qskill').textContent=q.skill;$('qtext').textContent=q.q;
+ $('qopts').innerHTML=q.options.map((o,i)=>`<button class="opt" onclick="pick(${i},this)">${esc(o)}</button>`).join('');
+ $('nextQ').disabled=true;$('nextQ').textContent=qi==P.questions.length-1?'إنهاء':'التالي';
+}
+function pick(i,el){answers[qi]=i;document.querySelectorAll('.opt').forEach(b=>b.classList.remove('chosen'));el.classList.add('chosen');$('nextQ').disabled=false;}
+function nextQuestion(){qi++;if(qi<P.questions.length)renderQ();else showSummary();}
+function showSummary(){
+ const qs=P.questions, right=qs.filter((q,i)=>answers[i]===q.answer).length, comp=Math.round(right/qs.length*100);
+ const target=TARGETS[P.grade][P.level-1], sk={};
+ qs.forEach((q,i)=>{sk[q.skill]=sk[q.skill]||[0,0];sk[q.skill][1]++;if(answers[i]===q.answer)sk[q.skill][0]++;});
+ $('sstats').innerHTML=stat(R.benchmarkEligible?'كلمة في الدقيقة':'كلمة في الدقيقة (تقديرية)',ar(R.wcpm))+stat('الهدف المبدئي',ar(target))+stat('الدقة',ar(R.acc)+'٪')+stat('الفهم',ar(comp)+'٪');
+ $('skills').innerHTML='<table><tr><th>المهارة</th><th>النتيجة</th></tr>'+Object.entries(sk).map(([k,v])=>`<tr><td>${k}</td><td>${ar(v[0])} من ${ar(v[1])}</td></tr>`).join('')+'</table>';
+ const fluent=R.benchmarkEligible&&R.wcpm>=target&&R.acc>=95, understands=comp>=80;
+ let reco;
+ if(!R.benchmarkEligible)reco='هذه محاولة قصيرة وتقديرية. لا تُستخدم نتيجتها لتوصية تغيير المستوى؛ أعيدي التقييم بقراءة مدتها ١٥ ثانية أو أكثر.';
+ else if(fluent&&understands)reco='قارئ متمكن في هذا المستوى ✅ إذا تكرر ذلك في ٣ جلسات متتالية يُقترح الصعود إلى المستوى التالي.';
+ else if(fluent)reco='يقرأ بطلاقة جيدة، لكنه يحتاج دعمًا في الفهم والمفردات.';
+ else if(understands)reco='يفهم النص جيدًا رغم بطء القراءة؛ التركيز على الطلاقة وتعرّف الكلمات.';
+ else reco='يحتاج دعمًا في الطلاقة والفهم معًا. إذا تكرر ذلك في ٣ جلسات يُقترح مستوى أسهل.';
+ if(R.acc<90)reco+=' (الدقة أقل من ٩٠٪)';
+ $('reco').textContent=reco;
+ const h=getHist();
+ h.unshift({sid:curSid,name:studentName(curSid),ts:Date.now(),date:new Date().toLocaleDateString('ar'),title:P.title,grade:P.grade,level:P.level,wcpm:R.wcpm,acc:R.acc,comp,skills:sk,benchmarkEligible:R.benchmarkEligible});
+ saveHist(h);
+ show('done');
+}
+function showHistory(){needPin(()=>{
+ const h=getHist();
+ $('htable').innerHTML=h.length?'<table><tr><th>الطالب</th><th>التاريخ</th><th>النص</th><th>كلمة/دقيقة</th><th>الدقة</th><th>الفهم</th></tr>'+h.map(r=>`<tr><td>${esc(studentName(r.sid)||r.name)}</td><td>${r.date}</td><td>${esc(r.title)}</td><td>${ar(r.wcpm)}</td><td>${ar(r.acc)}٪</td><td>${ar(r.comp)}٪</td></tr>`).join('')+'</table>':'<p class="note">لا توجد نتائج بعد.</p>';
+ show('history');
+});}
+function clearHistory(){if(confirm('مسح كل النتائج؟')){localStorage.removeItem('sanfour_h');showHistory();}}
+
+/* ========== AI transcription assistant ========== */
+const normAr=s=>String(s).replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\u0621-\u064A]/g,'');
+function alignAI(Pw,H){
+ const m=Pw.length,n=H.length,D=[],B=[];
+ for(let i=0;i<=m;i++){D[i]=new Array(n+1);B[i]=new Array(n+1);}
+ for(let i=0;i<=m;i++)for(let j=0;j<=n;j++){
+  if(!i&&!j){D[0][0]=0;B[0][0]='';continue;}
+  let best=Infinity,b='';
+  if(i&&j){const c=D[i-1][j-1]+(Pw[i-1]==H[j-1]?0:1);if(c<best){best=c;b=Pw[i-1]==H[j-1]?'m':'s';}}
+  if(i&&D[i-1][j]+1<best){best=D[i-1][j]+1;b='d';}
+  if(j&&D[i][j-1]+1<best){best=D[i][j-1]+1;b='i';}
+  D[i][j]=best;B[i][j]=b;}
+ let ie=0;for(let i=0;i<=m;i++)if(D[i][n]<=D[ie][n])ie=i;
+ const ops=[];let i=ie,j=n;
+ while(i>0||j>0){const b=B[i][j];ops.unshift({op:b,p:b=='i'?-1:i-1,h:b=='d'?-1:j-1});if(b=='m'||b=='s'){i--;j--;}else if(b=='d')i--;else j--;}
+ return ops;
+}
+function applyAI(hw,text){
+ hw=hw.filter(w=>normAr(w.word));
+ const ops=alignAI(words.map(normAr),hw.map(w=>normAr(w.word)));
+ errs=new Set();aiPause=new Set();aiRep=new Set();aiSlow=new Set();
+ let last=-1;ops.forEach(o=>{if(o.op=='m'||o.op=='s')last=o.p;});
+ let prevP=-1;
+ ops.forEach(o=>{
+  if(o.op=='s')errs.add(o.p);
+  if(o.op=='d'&&o.p<=last)errs.add(o.p);
+  if(o.op=='i'&&prevP>=0)aiRep.add(prevP);
+  if(o.p>=0&&o.h>0&&(hw[o.h].start-hw[o.h-1].end)>2)aiPause.add(o.p);
+  if(o.p>=0&&o.h>=0&&Number.isFinite(+hw[o.h].start)&&Number.isFinite(+hw[o.h].end)&&(+hw[o.h].end-+hw[o.h].start)>2)aiSlow.add(o.p);
+  if(o.p>=0)prevP=o.p;
+ });
+ if(last>=0){lastIdx=last;mode='err';$('modeBtn').classList.remove('sel');}
+ renderWords();
+ aiTranscript=text;renderAISummary();
+}
+function renderAISummary(){if(!aiTranscript)return;$('aiOut').innerHTML=`<div class="card" style="background:var(--bg);margin:10px 0 0"><b>🤖 اقتراحات الذكاء الاصطناعي:</b> ${ar(errs.size)} خطأ محتمل · ${ar(aiRep.size)} تكرار محتمل · ${ar(aiPause.size)} توقف قبل الكلمة لأكثر من ثانيتين · ${ar(aiSlow.size)} كلمة استغرق نطقها أكثر من ثانيتين<br>🟧 كلمة بحاجة لمراجعة · <span style="border-right:5px solid var(--y);padding-right:4px">توقف قبل الكلمة</span> · <span style="text-decoration:underline wavy var(--t)">تكرار محتمل</span> · <span style="background:#e3f5ff;padding:2px 5px">زمن نطق طويل</span><br>هذه مؤشرات مقترحة من التسجيل؛ راجعيها واضغطي على أي كلمة لتصحيح علامتها قبل حساب النتيجة.<br><br><b>ما سمعه الذكاء الاصطناعي:</b> ${esc(aiTranscript)}</div>`;}
+async function aiAnalyze(){
+ if(!lastBlob){alert('لا يوجد تسجيل صوتي لهذه القراءة. تأكدي من السماح باستخدام الميكروفون.');return;}
+ const b=$('aiBtn');b.disabled=true;b.textContent='⏳ جارٍ التحليل…';
+ try{
+  const r=await fetch('/api/transcribe',{method:'POST',headers:{'Content-Type':lastBlob.type||'audio/webm'},body:lastBlob});
+  let j={};try{j=await r.json();}catch(e){throw new Error('خدمة الذكاء الاصطناعي غير متاحة على هذا الرابط.');}
+  if(!r.ok)throw new Error(j.error||'خطأ غير معروف');
+  applyAI(j.words||[],j.text||'');
+ }catch(e){alert('تعذّر التحليل الآلي: '+e.message+'\nيمكنك متابعة التصحيح يدويًّا.');}
+ b.disabled=false;b.textContent='🤖 تحليل بالذكاء الاصطناعي';
+}
+ /* ========== Doctor PIN lock ========== */
+let pinNext=null,pinMode='enter',pinFirst='';
+function unlocked(){return Date.now()<+(sessionStorage.getItem('sanfour_unlock')||0)}
+function setUnlocked(){sessionStorage.setItem('sanfour_unlock',Date.now()+10*60000);$('lockBtn').classList.remove('hidden')}
+function lockNow(){sessionStorage.removeItem('sanfour_unlock');$('lockBtn').classList.add('hidden');goHome();}
+function needPin(fn){
+ if(unlocked()){setUnlocked();fn();return;}
+ pinNext=fn;$('pinIn').value='';$('pinErr').textContent='';
+ if(!localStorage.getItem('sanfour_pin')){pinMode='new1';$('pinTitle').textContent='🔐 إنشاء رمز الدكتورة';$('pinNote').textContent='اختاري رمزًا من ٤ إلى ٦ أرقام لقفل صفحات الدكتورة على هذا الجهاز. هذا قفل محلي للتيسير فقط.';}
+ else{pinMode='enter';$('pinTitle').textContent='🔒 صفحة الدكتورة';$('pinNote').textContent='أدخلي الرمز للمتابعة.';}
+ $('pinBox').classList.remove('hidden');setTimeout(()=>$('pinIn').focus(),50);
+}
+function pinOK(){
+ const v=$('pinIn').value.trim();
+ if(!/^\d{4,6}$/.test(v)){$('pinErr').textContent='الرمز من ٤ إلى ٦ أرقام.';return;}
+ if(pinMode=='new1'){pinFirst=v;pinMode='new2';$('pinIn').value='';$('pinNote').textContent='أعيدي إدخال الرمز للتأكيد.';$('pinErr').textContent='';return;}
+ if(pinMode=='new2'){if(v!==pinFirst){pinMode='new1';$('pinIn').value='';$('pinErr').textContent='الرمزان غير متطابقين، حاولي مجددًا.';return;}localStorage.setItem('sanfour_pin',v);}
+ else if(v!==localStorage.getItem('sanfour_pin')){$('pinErr').textContent='الرمز غير صحيح.';$('pinIn').value='';return;}
+ $('pinBox').classList.add('hidden');setUnlocked();const f=pinNext;pinNext=null;if(f)f();
+}
+function pinCancel(){$('pinBox').classList.add('hidden');pinNext=null;}
+function pinForgot(){if(confirm('إعادة تعيين الرمز تمسح كل بيانات التطبيق على هذا الجهاز (الطلاب والنتائج والنصوص). هل أنتِ متأكدة؟')){Object.keys(localStorage).filter(k=>k.startsWith('sanfour_')).forEach(k=>localStorage.removeItem(k));sessionStorage.clear();location.reload();}}
+
+/* ========== Login gate ========== */
+const meName=()=>sessionStorage.getItem('sanfour_user');
+const RN={admin:'مدير',doctor:'دكتورة / معلمة'};
+function fixRoles(){const u=getUsers();if(u.length&&!u.some(x=>x.role=='admin')){u.forEach((x,i)=>x.role=i==0?'admin':(x.role||'doctor'));saveUsers(u);}}
+const curRole=()=>(getUsers().find(x=>x.u==meName())||{}).role;
+function gateMode(){
+ const first=!getUsers().length;
+ $('lgTitle').textContent=first?'إنشاء حساب الدكتورة':'تسجيل الدخول';
+ $('lgBtn').textContent=first?'إنشاء الحساب':'دخول';
+ $('lgPin2').classList.toggle('hidden',!first);
+ $('lgHint').textContent=(first?'اختاري اسم مستخدم ورمزًا من ٤ إلى ٦ أرقام. ':'')+'رمز الدخول المحلي قفل للتيسير فقط، وليس حماية لبيانات الجهاز.';
+}
+function loginOK(){
+ const u=$('lgUser').value.trim(),p=$('lgPin').value.trim(),users=getUsers();
+ $('lgErr').textContent='';
+ if(!u){$('lgErr').textContent='اكتبي اسم المستخدم.';return;}
+ if(!/^\d{4,6}$/.test(p)){$('lgErr').textContent='الرمز من ٤ إلى ٦ أرقام.';return;}
+ let user;
+ if(!users.length){
+  if(p!==$('lgPin2').value.trim()){$('lgErr').textContent='الرمزان غير متطابقين.';return;}
+  user={u,pin:p,role:'admin'};saveUsers([user]);
+ }else{
+  user=users.find(x=>x.u==u&&x.pin==p);
+  if(!user){$('lgErr').textContent='اسم المستخدم أو الرمز غير صحيح.';$('lgPin').value='';return;}
+ }
+ localStorage.setItem('sanfour_pin',user.pin);
+ sessionStorage.setItem('sanfour_user',user.u);
+ enterApp();
+}
+function enterApp(){$('loginGate').classList.add('hidden');$('logoutBtn').classList.remove('hidden');fixRoles();goHome();if(cToken)flushParentRevokes();}
+function logout(){sessionStorage.clear();['lgUser','lgPin','lgPin2'].forEach(i=>$(i).value='');gateMode();$('logoutBtn').classList.add('hidden');$('lockBtn').classList.add('hidden');$('loginGate').classList.remove('hidden');}
+function gateForgot(){if(confirm('إعادة التعيين تمسح الحساب وكل بيانات التطبيق على هذا الجهاز (الطلاب والنتائج والنصوص). هل أنتِ متأكدة؟')){Object.keys(localStorage).filter(k=>k.startsWith('sanfour_')).forEach(k=>localStorage.removeItem(k));sessionStorage.clear();location.reload();}}
+document.addEventListener('keydown',e=>{
+ if(e.key!='Enter')return;
+ if(!$('loginGate').classList.contains('hidden'))loginOK();
+ else if(!$('pinBox').classList.contains('hidden'))pinOK();
+});
+
+/* ========== Admin & users ========== */
+function updateUserBar(){
+ if(!meName()){$('userBar').innerHTML='';return;}
+ $('userBar').innerHTML=`<span style="font-size:19px">👤 ${esc(meName())} · ${RN[curRole()]||''}</span>`+(curRole()=='admin'?'<button class="alt small" onclick="openAdmin()">⚙️ إدارة المستخدمين</button>':'');
+}
+function openAdmin(){if(curRole()!='admin'){alert('هذه الصفحة للمدير فقط.');return;}needPin(()=>{renderAdmin();show('admin');});}
+function renderAdmin(){
+ const users=getUsers(),me=meName();
+ $('admErr').textContent='';
+ $('admList').innerHTML='<table><tr><th>المستخدم</th><th>الدور</th><th></th></tr>'+users.map((x,i)=>`<tr><td>${esc(x.u)}${x.u==me?' (أنتِ)':''}</td><td><select onchange="setRole(${i},this.value)" ${x.u==me?'disabled':''}><option value="doctor" ${x.role!='admin'?'selected':''}>${RN.doctor}</option><option value="admin" ${x.role=='admin'?'selected':''}>${RN.admin}</option></select></td><td><div class="row"><button class="alt small" onclick="resetPin(${i})">تغيير الرمز</button>${x.u!=me?`<button class="alt small" onclick="delUser(${i})">حذف</button>`:''}</div></td></tr>`).join('')+'</table>';
+}
+function addUser(){
+ const u=$('admU').value.trim(),p=$('admPin').value.trim(),r=$('admRole').value,users=getUsers();
+ if(!u){$('admErr').textContent='اكتبي اسم المستخدم.';return;}
+ if(users.some(x=>x.u==u)){$('admErr').textContent='اسم المستخدم موجود مسبقًا.';return;}
+ if(!/^\d{4,6}$/.test(p)){$('admErr').textContent='الرمز من ٤ إلى ٦ أرقام.';return;}
+ users.push({u,pin:p,role:r});saveUsers(users);$('admU').value='';$('admPin').value='';renderAdmin();alert('تمت إضافة المستخدم ✅');
+}
+function setRole(i,r){
+ const users=getUsers();
+ if(r!='admin'&&users[i].role=='admin'&&users.filter(x=>x.role=='admin').length<=1){alert('يجب أن يبقى مدير واحد على الأقل.');renderAdmin();return;}
+ users[i].role=r;saveUsers(users);renderAdmin();
+}
+function resetPin(i){
+ const p=(prompt('الرمز الجديد (٤–٦ أرقام):')||'').trim();if(!p)return;
+ if(!/^\d{4,6}$/.test(p)){alert('الرمز من ٤ إلى ٦ أرقام.');return;}
+ const users=getUsers();users[i].pin=p;saveUsers(users);
+ if(users[i].u==meName())localStorage.setItem('sanfour_pin',p);
+ alert('تم تغيير الرمز ✅');
+}
+function delUser(i){
+ const users=getUsers();
+ if(users[i].role=='admin'&&users.filter(x=>x.role=='admin').length<=1){alert('لا يمكن حذف المدير الوحيد.');return;}
+ if(!confirm('حذف المستخدم «'+users[i].u+'»؟'))return;
+ users.splice(i,1);saveUsers(users);renderAdmin();
+}
+
+/* ========== Backup & restore ========== */
+function exportData(){
+ const d={app:'sanfour',v:1,date:new Date().toISOString(),data:{}};
+ Object.keys(localStorage).filter(k=>k.startsWith('sanfour_')&&!['sanfour_users','sanfour_pin'].includes(k)).forEach(k=>d.data[k]=localStorage.getItem(k));
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));
+ a.download='sanfour-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.appendChild(a);a.click();a.remove();
+}
+function importData(f){
+ if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{
+  try{
+   const d=JSON.parse(rd.result);
+   if(d.app!=='sanfour'||!d.data)throw 0;
+   if(!confirm('ستُستبدل كل البيانات الحالية على هذا الجهاز بالنسخة الاحتياطية. هل تريدين المتابعة؟'))return;
+   Object.keys(localStorage).filter(k=>k.startsWith('sanfour_')).forEach(k=>localStorage.removeItem(k));
+   Object.entries(d.data).filter(([k,v])=>k.startsWith('sanfour_')&&!['sanfour_users','sanfour_pin'].includes(k)&&typeof v==='string').forEach(([k,v])=>localStorage.setItem(k,v));
+   sessionStorage.clear();
+   alert('تمت الاستعادة ✅ أنشئي حساب دخول محليًا جديدًا؛ رموز الدخول لا تُضمَّن في النسخ الاحتياطية.');
+   location.reload();
+  }catch(e){alert('الملف غير صالح.');}
+ };
+ rd.readAsText(f);
+}
+
+/* ========== Parent weekly report ========== */
+const PARENT_LINKS_KEY='sfp_parent_links';
+const PARENT_REVOKE_QUEUE_KEY='sfp_parent_revoke_queue';
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+function parentLinks(){try{return JSON.parse(sessionStorage.getItem(PARENT_LINKS_KEY)||'{}');}catch(e){return {};}}
+function parentShareToken(sid){return parentLinks()[sid]||null;}
+function parentData(sid){
+ const st=getStudents().find(x=>x.id==sid)||{name:'—'}, now=Date.now(), wk=7*864e5;
+ const all=getHist().filter(r=>r.sid==sid).reverse();
+ const week=all.filter(r=>r.ts&&now-r.ts<=wk), use=week.length?week:all.slice(-5);
+ const measured=use.filter(r=>r.benchmarkEligible!==false);
+ return {n:st.name.split(' ')[0],f:new Date(now-wk).toLocaleDateString('ar'),t:new Date(now).toLocaleDateString('ar'),s:use.length,w:measured.map(r=>r.wcpm),c:use.map(r=>r.comp),wk:week.length>0};
+}
+function parentLink(sid){const share=parentShareToken(sid);return share&&share.expiresAt>Date.now()?location.origin+location.pathname+'#parent='+share.token:'';}
+async function parentApi(body){
+ const r=await fetch('/api/parent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ let j={};try{j=await r.json();}catch(e){throw new Error('خدمة الروابط الآمنة غير متاحة على هذا الرابط.');}
+ if(!r.ok)throw new Error(j.error||'تعذّر إتمام الطلب.');return j;
+}
+function pendingParentRevokes(){try{return JSON.parse(localStorage.getItem(PARENT_REVOKE_QUEUE_KEY)||'[]');}catch(e){return [];}}
+function queueParentRevoke(id){const ids=pendingParentRevokes();if(id&&!ids.includes(id)){ids.push(id);localStorage.setItem(PARENT_REVOKE_QUEUE_KEY,JSON.stringify(ids));}}
+async function flushParentRevokes(){
+ if(!cToken)return;
+ for(const id of pendingParentRevokes()){
+  try{await parentApi({action:'revoke',token:cToken,shareId:id});const remaining=pendingParentRevokes().filter(x=>x!==id);localStorage.setItem(PARENT_REVOKE_QUEUE_KEY,JSON.stringify(remaining));}
+  catch(e){return;}
+ }
+}
+function updateParentShareCard(){
+ const token=parentShareToken(profSid),active=token&&token.expiresAt>Date.now(),create=$('parentCreate'),copy=$('parentCopy'),share=$('parentShare'),revoke=$('parentRevoke'),status=$('parentShareStatus');
+ if(!create)return;
+ const consent=$('parentShareConsent');create.disabled=!cToken||!consent.checked;
+ copy.disabled=share.disabled=!active||!token.token;
  revoke.disabled=!active||!token.shareId||!cToken;
  status.textContent=active?token.token?`يوجد رابط نشط حتى ${new Date(token.expiresAt).toLocaleString('ar')}، ويمكن إلغاؤه في أي وقت.`:`يوجد رابط نشط حتى ${new Date(token.expiresAt).toLocaleString('ar')} على جهاز آخر. يمكنك إلغاؤه أو إنشاء رابط جديد.`:token?'انتهت صلاحية الرابط المحفوظ؛ أنشئي رابطًا جديدًا بعد مراجعة الملخص.':cToken?'راجعي الملخص أعلاه ووافقي قبل إنشاء الرابط.':'سجّلي الدخول إلى السحابة من صفحة الإدارة لإنشاء رابط آمن.';
 }
