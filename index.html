@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 42007)
+Total output lines: 1632
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -71,6 +74,8 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 #read>.row{position:sticky;bottom:0;background:var(--bg);padding:8px 0;margin:0;z-index:20}
 #rnote{margin:4px 0}
 #ptext{overflow:auto;flex:1;min-height:120px;font-size:clamp(20px,2.6vw,30px);line-height:2.05;padding:14px 18px;background:linear-gradient(150deg,#fffdf7,#fff6dd);border:2px solid #f5dda0;border-radius:22px;box-shadow:inset 0 0 0 5px rgba(255,255,255,.68)}
+.passage-photo{display:block;width:auto;max-width:100%;max-height:68vh;object-fit:contain;margin:12px auto 18px;border:3px solid #fff;border-radius:18px;box-shadow:0 6px 20px rgba(45,58,74,.14)}
+#read .passage-photo{max-height:min(38vh,360px);flex:none}
 #read .story-doodles{color:#e79f21;font-size:19px;letter-spacing:8px;margin:0 0 4px}
 #aiOut{max-height:28vh;overflow:auto}
 .timer{font-size:30px;font-weight:800;color:var(--c);min-width:60px;text-align:center}
@@ -84,6 +89,7 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 .w.after{opacity:.35}
 .w.aip{border-right:5px solid var(--y)}
 .w.air{text-decoration:underline wavy var(--t);text-decoration-thickness:3px}
+.w.ais{background:#e3f5ff;outline:1px dotted #2789b5}
 .w.dis{border-bottom:3px dashed #8a6fd1}
 .w.hl{background:var(--y);color:var(--s)}
 .w.dim{opacity:.15}
@@ -167,9 +173,9 @@ td,th{padding:8px;border-bottom:1px solid #eee;text-align:right}
 </section>
 
 <section id="assessment" class="hidden">
- <div class="card"><h2>تقييم الفهم القرائي</h2><p id="assessmentStudent" class="note"></p><div class="row"><label for="assessmentGrade">الصف</label><select id="assessmentGrade" onchange="renderAssessmentForm()"></select></div><label for="assessmentTitle">اسم الاختبار أو النص</label><input id="assessmentTitle" class="full" maxlength="120" placeholder="مثال: اختبار الفهم القرائي"><p id="assessmentVersion" class="note"></p><p class="note">قيّمي كل مهارة وفق التعريفات المعتمدة. يمكنك اختيار «لم يُقيّم» عند عدم توفر دليل. لا ينتج هذا التقييم تشخيصًا أو توصية آلية بالمستوى.</p></div>
+ <div class="card"><h2>تقييم الفهم القرائي</h2><p id="assessmentStudent" class="note"></p><div class="row"><label for="assessmentGrade">الصف</label><select id="assessmentGrade" onchange="renderAssessmentForm()"></select></div><label for="assessmentTitle">اسم الاختبار أو النص</label><input id="assessmentTitle" class="full" maxlength="120" placeholder="مثال: اختبار الفهم القرائي"><p id="assessmentVersion" class="note"></p><label for="assessmentPassage">النص الذي قرأه الطفل</label><textarea id="assessmentPassage" rows="5" maxlength="8000" placeholder="الصقي النص هنا حتى يستطيع الذكاء الاصطناعي تقييم الإجابات في سياقها"></textarea><p class="note">أدخلي إجابات الطفل عن المهارات أدناه، ثم اطلبي اقتراح الدرجات. لا تكتبي اسم الطفل أو معلومات تعرّفه هنا. الاقتراح تعليمي فقط وليس تشخيصًا، ويجب مراجعته قبل الحفظ.</p><label class="note" style="display:flex;align-items:flex-start;gap:8px;margin:10px 0"><input id="assessmentAiConsent" type="checkbox" style="width:auto;margin-top:5px"> أؤكد أن لدي الموافقة اللازمة لإرسال النص وإجابات الطفل إلى مزود الذكاء الاصطناعي لإعداد اقتراح التقييم.</label><div class="row"><button id="assessmentAiBtn" class="coral" onclick="requestAIAssessment()">🤖 اقتراح التقييم بالذكاء الاصطناعي</button><span id="assessmentAiStatus" class="note" aria-live="polite"></span></div></div>
  <div id="assessmentItems"></div>
- <div class="card"><label for="assessmentNotes">ملاحظات عامة (اختياري)</label><textarea id="assessmentNotes" rows="3" maxlength="2000" placeholder="ملاحظات المختص"></textarea><div id="assessmentTotal" class="stats"></div></div>
+ <div class="card"><label for="assessmentNotes">ملاحظات عامة (اختياري)</label><textarea id="assessmentNotes" rows="3" maxlength="2000" placeholder="ملاحظات المختص"></textarea><label id="assessmentAiReviewWrap" class="note hidden" style="display:flex;align-items:flex-start;gap:8px;margin:10px 0"><input id="assessmentAiReviewed" type="checkbox" style="width:auto;margin-top:5px"> راجعت اقتراحات الذكاء الاصطناعي، وتحققت من الإجابات والدرجات التي سأحفظها.</label><div id="assessmentTotal" class="stats"></div></div>
  <p id="assessmentError" class="note" style="color:var(--c);font-weight:700"></p><div class="row"><button onclick="saveAssessment()">حفظ التقييم</button><button class="alt" onclick="cancelAssessment()">إلغاء</button></div>
 </section>
 
@@ -179,7 +185,8 @@ td,th{padding:8px;border-bottom:1px solid #eee;text-align:right}
   <h2>نص جديد</h2>
   <label>عنوان النص</label><input id="dTitle" class="full" placeholder="مثال: رحلة إلى البحر">
   <div class="row" style="margin-top:8px"><select id="dGrade"></select><select id="dLevel"></select></div>
-  <label>نص القراءة</label>
+  <label for="dImage">أضيفي صورة صفحة القراءة</label><input id="dImage" type="file" accept="image/*" onchange="loadPassageImage(this)"><p class="note">يمكنك البدء بصورة. استخرجي النص منها لتعبئته تلقائيًا، ثم راجعيه وصححيه قبل الحفظ. تظهر الصورة للطفل أثناء القراءة، ويستخدم النص في تسجيل الكلمات وقياس التقدم.</p><div id="dImagePreviewWrap" class="hidden"><img id="dImagePreview" class="passage-photo" alt="معاينة صورة صفحة القراءة"><label class="note" style="display:flex;align-items:flex-start;gap:8px"><input id="dOcrConsent" type="checkbox" style="width:auto;margin-top:5px"> أوافق على إرسال صورة الصفحة إلى خدمة Groq لاستخراج النص عند الضغط على الزر.</label><div class="row"><button id="dOcrBtn" type="button" class="alt" onclick="extractPassageText()">استخراج النص من الصورة ✨</button><span id="dOcrStatus" class="note" aria-live="polite"></span></div><button type="button" class="alt small" onclick="removePassageImage()">إزالة الصورة</button></div>
+  <label for="dText">نص القراءة (راجعيه بعد استخراجه، مطلوب للتقييم كلمة بكلمة)</label>
   <textarea id="dText" rows="7" oninput="countWords()" placeholder="اكتبي النص هنا أو الصقيه…"></textarea>
   <p class="note" id="dCount"></p>
  </div>
@@ -203,8 +210,11 @@ td,th{padding:8px;border-bottom:1px solid #eee;text-align:right}
  <div class="card">
   <div class="reading-heading"><div><p class="story-doodles" aria-hidden="true">✦　☁　✦　⭐</p><span class="story-chip">📖 قصة اليوم</span><h2 id="ptitle"></h2></div><div class="row"><button class="image-download small" onclick="downloadPassageImage(P)">🖼️ تنزيل القصة كصورة</button><div class="timer" id="timer">٠</div></div></div>
   <p class="note" id="rnote"></p>
+  <img id="pimage" class="passage-photo hidden" alt="صورة صفحة القراءة">
+  <button id="ptextToggle" type="button" class="alt small hidden" onclick="togglePassageText()">عرض الكلمات اللازمة للتقييم</button>
   <div class="passage" id="ptext"></div>
   <div id="aiOut" class="note"></div>
+  <label id="behaviorReviewWrap" class="note hidden" style="display:flex;align-items:flex-start;gap:8px;margin:12px 0"><input id="behaviorReviewed" type="checkbox" style="width:auto;margin-top:5px"> راجعت الكلمات وسجّلت الكلمات المحذوفة وعلامات التكرار والتوقف والبطء إن وُجدت.</label>
  </div>
  <div class="row">
   <button id="startBtn" onclick="startReading()">ابدأ القراءة 🎤</button>
@@ -302,10 +312,10 @@ const saveHist=h=>localStorage.setItem('sanfour_h',JSON.stringify(h));
 const getUsers=()=>JSON.parse(localStorage.getItem('sanfour_users')||'[]');
 const saveUsers=u=>localStorage.setItem('sanfour_users',JSON.stringify(u));
 const studentName=id=>(getStudents().find(x=>x.id==id)||{}).name||'—';
-let grade=2,level=2,P=null,words=[],errs=new Set(),lastIdx=-1,mode='err',phase='idle',t0=0,elapsed=0,tick=null,rec=null,chunks=[],audioURL=null,qi=0,answers=[],R={},dq=[];
+let grade=2,level=2,P=null,words=[],errs=new Set(),lastIdx=-1,mode='err',phase='idle',t0=0,elapsed=0,tick=null,rec=null,chunks=[],audioURL=null,qi=0,answers=[],R={},dq=[],dImageData='';
 let curSid=localStorage.getItem('sanfour_cur')||'',profSid='';
 let timed=localStorage.getItem('sanfour_timed')==='1';
-let lastBlob=null,aiPause=new Set(),aiRep=new Set();
+let lastBlob=null,aiPause=new Set(),aiRep=new Set(),aiSlow=new Set(),aiTranscript='';
 const SECTIONS=['home','students','profile','assessment','doctor','rubricSettings','read','result','quiz','done','summary','history','admin','parent'];
 function show(id){SECTIONS.forEach(s=>$(s).classList.toggle('hidden',s!==id));if(id=='profile')addParentCard();window.scrollTo(0,0)}
 function goHome(){renderHome();show('home');}
@@ -350,13 +360,16 @@ function chart(vals,max,color,target){
 }
 function studentProgressCard(title,vals,max,target,unit,labels,note){
  if(!vals.length)return `<div class="card"><h2>${esc(title)}</h2><p class="note">${esc(note||'لا توجد بيانات كافية لعرض الرسم بعد.')}</p></div>`;
- const n=vals.length,W=Math.max(700,n*54+78),H=285,pl=54,pr=24,pt=30,pb=52,base=H-pb,plotH=base-pt,plotW=W-pl-pr,step=plotW/n,bw=Math.min(34,step*.64),ceiling=Math.max(max||0,...vals,target||0,1),Y=v=>base-Math.max(0,Math.min(ceiling,v))/ceiling*plotH;
- const colors=['#FF9F43','#A56DE2','#22AFC4','#FF7187','#70BF57','#FFC93C'],ticks=[0,.25,.5,.75,1];
+ const n=vals.length,W=Math.max(700,n*54+78),H=285,pl=54,pr=24,pt=30,pb=52,base=H-pb,plotH=base-pt,plotW=W-pl-pr,step=plotW/n,ceiling=Math.max(max||0,...vals,target||0,1),Y=v=>base-Math.max(0,Math.min(ceiling,v))/ceiling*plotH;
+ const ticks=[0,.25,.5,.75,1],points=vals.map((v,i)=>({x:W-pr-step*(i+.5),y:Y(v),v,label:(labels&&labels[i])||''}));
  let svg=`<svg viewBox="0 0 ${W} ${H}" style="width:${W}px;height:auto" role="img" aria-label="${esc(title)}؛ ${ar(n)} جلسة، الأقدم يمينًا والأحدث يسارًا">`;
  ticks.forEach(t=>{const y=Y(ceiling*t);svg+=`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="#d9e6e5" stroke-width="2" stroke-dasharray="5 8"/><text x="${pl-10}" y="${y+5}" text-anchor="end" font-size="13" fill="#60747b">${ar(Math.round(ceiling*t))}</text>`;});
  if(target!==null&&target!==undefined){const ty=Y(target);svg+=`<line x1="${pl}" y1="${ty}" x2="${W-pr}" y2="${ty}" stroke="#2D3A4A" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="8 6"/><rect x="${pl+5}" y="${Math.max(2,ty-23)}" width="72" height="20" rx="10" fill="#fff"/><text x="${pl+41}" y="${Math.max(16,ty-9)}" text-anchor="middle" font-size="12" font-weight="700" fill="#2D3A4A">الهدف ${ar(target)}</text>`;}
  svg+=`<line x1="${pl}" y1="${base}" x2="${W-pr}" y2="${base}" stroke="#91bcb9" stroke-width="3" stroke-linecap="round"/>`;
- vals.forEach((v,i)=>{const x=W-pr-step*(i+.5)-bw/2,y=Y(v),h=Math.max(2,base-y),fill=colors[i%colors.length],lab=(labels&&labels[i])||'';svg+=`<g><title>الجلسة ${ar(i+1)}${lab?' · '+esc(lab):''} · ${ar(v)} ${esc(unit)}</title><rect x="${x+2}" y="${y+4}" width="${bw}" height="${h}" rx="${Math.min(12,bw/3)}" fill="#2D3A4A" opacity=".08"/><rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="${Math.min(12,bw/3)}" fill="${fill}"/><text x="${x+bw/2}" y="${Math.max(pt-4,y-8)}" text-anchor="middle" font-size="14" font-weight="800" fill="#2D3A4A">${ar(v)}</text><text x="${x+bw/2}" y="${base+23}" text-anchor="middle" font-size="12" fill="#60747b">${ar(i+1)}</text></g>`;});
+ let line='';if(points.length){line=`M ${points[0].x} ${points[0].y}`;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],mid=(a.x+b.x)/2;line+=` C ${mid} ${a.y}, ${mid} ${b.y}, ${b.x} ${b.y}`;}}
+ if(points.length>1)svg+=`<path d="${line} L ${points[points.length-1].x} ${base} L ${points[0].x} ${base} Z" fill="#1FA6A0" opacity=".10"/>`;
+ if(points.length>1)svg+=`<path d="${line}" fill="none" stroke="#1FA6A0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+ points.forEach((p,i)=>{svg+=`<g><title>الجلسة ${ar(i+1)}${p.label?' · '+esc(p.label):''} · ${ar(p.v)} ${esc(unit)}</title><circle cx="${p.x}" cy="${p.y}" r="10" fill="#fff" stroke="#1FA6A0" stroke-width="5"/><text x="${p.x}" y="${Math.max(pt-3,p.y-17)}" text-anchor="middle" font-size="14" font-weight="800" fill="#2D3A4A">${ar(p.v)}</text><text x="${p.x}" y="${base+23}" text-anchor="middle" font-size="12" fill="#60747b">${ar(i+1)}</text></g>`;});
  svg+='</svg>';
  const delta=vals.length>1?vals[vals.length-1]-vals[vals.length-2]:null,trend=delta===null?'هذه بداية جميلة!':delta===0?'نتيجة قريبة من الجلسة السابقة':`مقارنة بالجلسة السابقة: ${delta>0?'+' : ''}${ar(delta)} ${unit}`;
  const table=`<details class="chart-data"><summary>عرض بيانات الرسم كجدول</summary><table><caption>${esc(title)}</caption><thead><tr><th>ترتيب الجلسة</th><th>التاريخ</th><th>النتيجة</th></tr></thead><tbody>${vals.map((v,i)=>`<tr><td>${ar(i+1)}</td><td>${esc((labels&&labels[i])||'—')}</td><td>${ar(v)} ${esc(unit)}</td></tr>`).join('')}</tbody></table></details>`;
@@ -411,7 +424,7 @@ const getAssessments=()=>{
   const raw=JSON.parse(localStorage.getItem(ASSESSMENTS_KEY)||'[]');if(!Array.isArray(raw))return [];
   return raw.filter(a=>a&&typeof a==='object'&&typeof a.id==='string'&&typeof a.sid==='string'&&a.sid&&Number.isInteger(+a.grade)&&+a.grade>=1&&+a.grade<=6&&typeof a.title==='string'&&Array.isArray(a.items))
    .map(a=>{const rubric=safeRubric(+a.grade,a.rubricSnapshot,true);if(!rubric)return null;const criteria=Object.fromEntries(rubric.criteria.filter(c=>c.active).map(c=>[c.id,c])),seen=new Set();
-    const items=a.items.filter(x=>{if(!x||!criteria[x.skillId]||seen.has(x.skillId)||(x.score!==null&&(!Number.isInteger(+x.score)||+x.score<0||+x.score>2)))return false;seen.add(x.skillId);return true;}).map(x=>({skillId:x.skillId,domain:criteria[x.skillId].domain,label:criteria[x.skillId].label,weight:criteria[x.skillId].weight,score:x.score===null?null:+x.score,evidence:typeof x.evidence==='string'?x.evidence.slice(0,500):''}));
+    const items=a.items.filter(x=>{if(!x||!criteria[x.skillId]||seen.has(x.skillId)||(x.score!==null&&(!Number.isInteger(+x.score)||+x.score<0||+x.score>2)))return false;seen.add(x.skillId);return true;}).map(x=>({skillId:x.skillId,domain:criteria[x.skillId].domain,label:criteria[x.skillId].label,weight:criteria[x.skillId].weight,score:x.score===null?null:+x.score,evidence:typeof x.evidence==='string'?x.evidence.slice(0,1000):'',aiSuggestedScore:x.aiSuggestedScore!==null&&x.aiSuggestedScore!==undefined&&Number.isInteger(+x.aiSuggestedScore)&&+x.aiSuggestedScore>=0&&+x.aiSuggestedScore<=2?+x.aiSuggestedScore:null,aiFeedback:typeof x.aiFeedback==='string'?x.aiFeedback.slice(0,300):''}));
     const assessed=items.filter(x=>x.score!==null),weight=assessed.reduce((n,x)=>n+x.weight,0),max=weight*2,points=assessed.reduce((n,x)=>n+x.score*x.weight,0),summary={points,max,weight,percent:max?Math.round(points/max*100):null},domains={};
     items.forEach(x=>{const d=domains[x.domain]||(domains[x.domain]={points:0,max:0,weight:0,assessed:0});if(x.score!==null){d.points+=x.score*x.weight;d.max+=2*x.weight;d.weight+=x.weight;d.assessed++;}});Object.values(domains).forEach(d=>d.percent=d.max?Math.round(d.points/d.max*100):null);
     return {id:a.id.slice(0,120),sid:a.sid,studentName:typeof a.studentName==='string'?a.studentName.slice(0,120):'',grade:+a.grade,title:a.title.slice(0,120),ts:Number.isFinite(+a.ts)?+a.ts:0,date:typeof a.date==='string'?a.date.slice(0,40):'',evaluator:typeof a.evaluator==='string'?a.evaluator.slice(0,120):'',rubricId:rubric.id,rubricVersion:rubric.version,rubricSnapshot:rubric,items,notes:typeof a.notes==='string'?a.notes.slice(0,2000):'',summary,domains};
@@ -451,21 +464,73 @@ function saveRubricSettings(){
 }
 
 /* ========== Specialist comprehension assessment ========== */
-let assessmentSid='',assessmentRubric=null;
+let assessmentSid='',assessmentRubric=null,assessmentAiFeedback={},assessmentAiScores={},assessmentRequestId=0;
 function openAssessment(sid){needPin(()=>{
  if(!sid||!getStudents().some(s=>s.id===sid)){alert('اختاري طالبًا أولًا.');return;}
  assessmentSid=sid;const previous=getAssessments().filter(a=>a.sid===sid).sort((a,b)=>b.ts-a.ts)[0];
  $('assessmentStudent').textContent='الطالب: '+studentName(sid);
  $('assessmentGrade').innerHTML=[1,2,3,4,5,6].map(g=>`<option value="${g}" ${g==(previous?previous.grade:grade)?'selected':''}>الصف ${GN[g]}</option>`).join('');
- $('assessmentTitle').value='اختبار الفهم القرائي';$('assessmentNotes').value='';$('assessmentError').textContent='';renderAssessmentForm();show('assessment');
+ $('assessmentTitle').value='اختبار الفهم القرائي';$('assessmentPassage').value='';$('assessmentAiConsent').checked=false;$('assessmentAiStatus').textContent='';assessmentAiFeedback={};assessmentAiScores={};assessmentRubric=null;$('assessmentAiReviewed').checked=false;$('assessmentAiReviewWrap').classList.add('hidden');$('assessmentNotes').value='';$('assessmentError').textContent='';renderAssessmentForm();show('assessment');
  });}
 function renderAssessmentForm(){
- const g=+$('assessmentGrade').value;assessmentRubric=JSON.parse(JSON.stringify(currentRubric(g)));
- $('assessmentVersion').textContent=`سلم الدرجات: الإصدار ${ar(assessmentRubric.version)} · الصف ${GN[g]}`;
- $('assessmentItems').innerHTML=assessmentRubric.criteria.filter(c=>c.active!==false).map(c=>`<div class="card"><h3>${esc(c.domain)} · ${esc(c.label)}</h3><div class="row"><label for="assessmentScore_${c.id}">التقدير</label><select class="score-select assessment-score" id="assessmentScore_${c.id}" data-skill="${c.id}" onchange="updateAssessmentTotal()"><option value="na">لم يُقيّم</option>${assessmentRubric.scale.map((s,i)=>`<option value="${i}">${ar(i)} · ${esc(s)}</option>`).join('')}</select><span class="note">الوزن: ${ar(c.weight)}</span></div><label for="assessmentEvidence_${c.id}">دليل أو استجابة الطالب (اختياري)</label><textarea id="assessmentEvidence_${c.id}" rows="2" maxlength="500" placeholder="اكتبي ملاحظة قصيرة عن الإجابة أو الأداء"></textarea></div>`).join('');
+ const g=+$('assessmentGrade').value||grade;
+ const draft=Object.fromEntries(COMPREHENSION_CRITERIA.map(c=>[c.id,$('assessmentEvidence_'+c.id)?.value||'']));
+ assessmentRequestId++;assessmentAiFeedback={};assessmentAiScores={};$('assessmentAiStatus').textContent='';$('assessmentAiReviewed').checked=false;$('assessmentAiReviewWrap').classList.add('hidden');
+ try{
+  assessmentRubric=JSON.parse(JSON.stringify(currentRubric(g)));
+  let criteria=assessmentRubric.criteria.filter(c=>c.active!==false);
+  if(!criteria.length){assessmentRubric=defaultRubric(g);criteria=assessmentRubric.criteria;}
+  $('assessmentVersion').textContent=`سلم الدرجات: الإصدار ${ar(assessmentRubric.version)} · الصف ${GN[g]}`;
+  $('assessmentItems').innerHTML=criteria.map(c=>`<div class="card"><h3>${esc(c.domain)} · ${esc(c.label)}</h3><label for="assessmentEvidence_${c.id}">إجابة الطفل أو دليل من أدائه</label><textarea id="assessmentEvidence_${c.id}" rows="2" maxlength="1000" placeholder="اكتبي أو الصقي إجابة الطفل عن هذه المهارة"></textarea><div class="row"><label for="assessmentScore_${c.id}">الدرجة المقترحة / المعتمدة</label><select class="score-select assessment-score" id="assessmentScore_${c.id}" data-skill="${c.id}" onchange="assessmentScoreChanged()"><option value="na">لم يُقيّم</option>${assessmentRubric.scale.map((s,i)=>`<option value="${i}">${ar(i)} · ${esc(s)}</option>`).join('')}</select><span class="note">الوزن: ${ar(c.weight)}</span></div><p id="assessmentAi_${c.id}" class="note" aria-live="polite"></p></div>`).join('');
+  criteria.forEach(c=>{const input=$('assessmentEvidence_'+c.id);input.value=draft[c.id]||'';input.oninput=()=>assessmentAnswerChanged(c.id);});
+  updateAssessmentTotal();
+ }catch(error){
+  console.error('Unable to render comprehension assessment',error);
+  assessmentRubric=null;
+  $('assessmentVersion').textContent='';
+  $('assessmentItems').innerHTML='<div class="card"><h3>تعذّر تحميل مهارات التقييم</h3><p class="note">حاولي إعادة تحميل الصفحة. إذا استمرت المشكلة، افتحي إعداد التقييم ثم اختاري الصف واحفظي السلم مرة أخرى.</p></div>';
+  $('assessmentTotal').innerHTML='';
+  $('assessmentError').textContent='لم يتم تحميل نموذج التقييم. لم تُحذف بياناتك.';
+ }
+}
+function assessmentEntries(){if(!assessmentRubric)return [];return [...document.querySelectorAll('.assessment-score')].map(el=>{const c=assessmentRubric.criteria.find(x=>x.id===el.dataset.skill);return {criterion:c,score:el.value==='na'?null:+el.value,evidence:$('assessmentEvidence_'+c.id).value.trim(),aiSuggestedScore:Number.isInteger(assessmentAiScores[c.id])?assessmentAiScores[c.id]:null,aiFeedback:assessmentAiFeedback[c.id]||''};});}
+async function requestAIAssessment(){
+ const btn=$('assessmentAiBtn'),status=$('assessmentAiStatus'),passage=$('assessmentPassage').value.trim();
+ if(!assessmentRubric){status.textContent='حمّلي نموذج التقييم أولًا.';return;}
+ if(!$('assessmentAiConsent').checked){status.textContent='أكّدي وجود الموافقة اللازمة قبل استخدام التقييم الذكي.';return;}
+ if(!passage){status.textContent='أضيفي النص الذي قرأه الطفل حتى يكون التقييم مرتبطًا به.';return;}
+ const responses=assessmentRubric.criteria.filter(c=>c.active!==false).map(c=>({skillId:c.id,domain:c.domain,label:c.label,answer:$('assessmentEvidence_'+c.id).value.trim()})).filter(x=>x.answer);
+ if(!responses.length){status.textContent='أضيفي إجابة الطفل في مهارة واحدة على الأقل.';return;}
+ if(!cToken){status.textContent='سجّلي الدخول إلى حساب العيادة من صفحة الإدارة قبل إرسال الإجابات للتقييم الذكي.';return;}
+ const requestId=++assessmentRequestId,requestSid=assessmentSid,requestGrade=+$('assessmentGrade').value,requestRubric=assessmentRubric.id;
+ btn.disabled=true;status.textContent='سنفور يراجع الإجابات الآن…';
+ try{
+  const res=await fetch('/api/assess-comprehension',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:cToken,consent:true,passage,scale:assessmentRubric.scale,responses})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||'تعذر إعداد الاقتراح.');
+  if(requestId!==assessmentRequestId||assessmentSid!==requestSid||+$('assessmentGrade').value!==requestGrade||!assessmentRubric||assessmentRubric.id!==requestRubric)return;
+  if(!Array.isArray(data.scores)||data.scores.length!==responses.length)throw new Error('لم تكتمل اقتراحات التقييم. حاولي مرة أخرى.');
+  data.scores.forEach(item=>{
+   const select=$('assessmentScore_'+item.skillId),feedback=$('assessmentAi_'+item.skillId);
+   if(!select||!feedback||!Number.isInteger(item.score)||item.score<0||item.score>2)return;
+   assessmentAiScores[item.skillId]=item.score;assessmentAiFeedback[item.skillId]=String(item.feedback||'').slice(0,240);select.value=String(item.score);feedback.textContent=`اقتراح سنفور: ${assessmentRubric.scale[item.score]} — ${assessmentAiFeedback[item.skillId]} · راجعي الدرجة وعدّليها إذا لزم.`;
+  });
+  if(data.scores.length){$('assessmentAiReviewWrap').classList.remove('hidden');$('assessmentAiReviewed').checked=false;}
+  updateAssessmentTotal();status.textContent='اكتمل الاقتراح. راجعي الدرجات والتعليقات قبل الحفظ.';
+ }catch(error){if(requestId===assessmentRequestId)status.textContent=error.message||'تعذر الاتصال بخدمة التقييم الذكي.';}
+ finally{btn.disabled=false;}
+}
+function assessmentAnswerChanged(skillId){
+ assessmentRequestId++;
+ if($('assessmentAiBtn').disabled)$('assessmentAiStatus').textContent='تغيّرت إجابة أثناء التحليل؛ انتظري اكتمال الطلب ثم أعيدي التقييم.';
+ $('assessmentAiReviewed').checked=false;
+ if(!Number.isInteger(assessmentAiScores[skillId]))return;
+ const select=$('assessmentScore_'+skillId),feedback=$('assessmentAi_'+skillId),suggested=assessmentAiScores[skillId];
+ if(select&&select.value===String(suggested))select.value='na';
+ delete assessmentAiScores[skillId];delete assessmentAiFeedback[skillId];if(feedback)feedback.textContent='';
+ if(!Object.keys(assessmentAiScores).length)$('assessmentAiReviewWrap').classList.add('hidden');
  updateAssessmentTotal();
 }
-function assessmentEntries(){return [...document.querySelectorAll('.assessment-score')].map(el=>{const c=assessmentRubric.criteria.find(x=>x.id===el.dataset.skill);return {criterion:c,score:el.value==='na'?null:+el.value,evidence:$('assessmentEvidence_'+c.id).value.trim()};});}
+function assessmentScoreChanged(){$('assessmentAiReviewed').checked=false;updateAssessmentTotal();}
 function assessmentScoreSummary(entries){
  const assessed=entries.filter(x=>x.score!==null),weight=assessed.reduce((n,x)=>n+x.criterion.weight,0),max=weight*2,points=assessed.reduce((n,x)=>n+x.score*x.criterion.weight,0);
  return {points,max,weight,percent:max?Math.round(points/max*100):null};
@@ -476,18 +541,19 @@ function updateAssessmentTotal(){
 }
 function saveAssessment(){
  const title=$('assessmentTitle').value.trim(),entries=assessmentEntries(),scored=entries.filter(x=>x.score!==null),sum=assessmentScoreSummary(entries);
+ if(Object.keys(assessmentAiScores).length&&!$('assessmentAiReviewed').checked){$('assessmentError').textContent='راجعي اقتراحات الذكاء الاصطناعي وأكدي ذلك قبل حفظ التقييم.';return;}
  if(!title){$('assessmentError').textContent='اكتبي اسم الاختبار أو النص.';return;}
  if(!scored.length){$('assessmentError').textContent='قيّمي مهارة واحدة على الأقل، أو ألغِي التقييم.';return;}
  const domains={};entries.forEach(x=>{const k=x.criterion.domain;domains[k]=domains[k]||{points:0,max:0,weight:0,assessed:0};if(x.score!==null){domains[k].points+=x.score*x.criterion.weight;domains[k].max+=2*x.criterion.weight;domains[k].weight+=x.criterion.weight;domains[k].assessed++;}});
  Object.values(domains).forEach(d=>d.percent=d.max?Math.round(d.points/d.max*100):null);
- const ts=Date.now(),record={id:'a'+ts+'-'+Math.random().toString(36).slice(2,7),sid:assessmentSid,studentName:studentName(assessmentSid),grade:+$('assessmentGrade').value,title,ts,date:new Date(ts).toLocaleDateString('ar'),evaluator:meName()||'',rubricId:assessmentRubric.id,rubricVersion:assessmentRubric.version,rubricSnapshot:JSON.parse(JSON.stringify(assessmentRubric)),items:entries.map(x=>({skillId:x.criterion.id,domain:x.criterion.domain,label:x.criterion.label,weight:x.criterion.weight,score:x.score,evidence:x.evidence})),notes:$('assessmentNotes').value.trim(),summary:sum,domains};
+ const ts=Date.now(),record={id:'a'+ts+'-'+Math.random().toString(36).slice(2,7),sid:assessmentSid,studentName:studentName(assessmentSid),grade:+$('assessmentGrade').value,title,ts,date:new Date(ts).toLocaleDateString('ar'),evaluator:meName()||'',rubricId:assessmentRubric.id,rubricVersion:assessmentRubric.version,rubricSnapshot:JSON.parse(JSON.stringify(assessmentRubric)),items:entries.map(x=>({skillId:x.criterion.id,domain:x.criterion.domain,label:x.criterion.label,weight:x.criterion.weight,score:x.score,evidence:x.evidence,aiSuggestedScore:x.aiSuggestedScore,aiFeedback:x.aiFeedback})),notes:$('assessmentNotes').value.trim(),summary:sum,domains};
  const all=getAssessments();all.unshift(record);localStorage.setItem(ASSESSMENTS_KEY,JSON.stringify(all));alert('تم حفظ التقييم مع إصدار سلم الدرجات ✅');openProfile(assessmentSid);
 }
 function cancelAssessment(){if(assessmentSid)openProfile(assessmentSid);else goHome();}
 function renderAssessmentHistory(sid){
  const list=getAssessments().filter(a=>a.sid===sid).sort((a,b)=>b.ts-a.ts);
  if(!list.length)return '<div class="card"><h2>تقييمات الفهم الشامل</h2><p class="note">لا توجد تقييمات بعد.</p></div>';
- return '<div class="card"><h2>تقييمات الفهم الشامل</h2>'+list.map(a=>`<details class="rubric-item"><summary><b>${esc(a.title)}</b> · الصف ${GN[a.grade]} · ${esc(a.date)} · الإصدار ${ar(a.rubricVersion)} · ${a.summary.percent===null?'لم تتوفر درجات كافية':ar(a.summary.points)+' / '+ar(a.summary.max)+' ('+ar(a.summary.percent)+'٪)'}</summary><p class="note">النسبة وصف حسابي موزون من المهارات التي قُيّمت فقط، وليست مستوى نجاح أو تشخيصًا.</p><table><tr><th>المجال والمهارة</th><th>الدرجة</th><th>الدليل</th></tr>${a.items.map(x=>`<tr><td>${esc(x.domain)} · ${esc(x.label)}</td><td>${x.score===null?'لم يُقيّم':ar(x.score)+' — '+esc((a.rubricSnapshot.scale||[])[x.score]||'')}</td><td>${esc(x.evidence||'—')}</td></tr>`).join('')}</table>${a.notes?`<p style="white-space:pre-wrap">${esc(a.notes)}</p>`:''}</details>`).join('')+'</div>';
+ return '<div class="card"><h2>تقييمات الفهم الشامل</h2>'+list.map(a=>`<details class="rubric-item"><summary><b>${esc(a.title)}</b> · الصف ${GN[a.grade]} · ${esc(a.date)} · الإصدار ${ar(a.rubricVersion)} · ${a.summary.percent===null?'لم تتوفر درجات كافية':ar(a.summary.points)+' / '+ar(a.summary.max)+' ('+ar(a.summary.percent)+'٪)'}</summary><p class="note">النسبة وصف حسابي موزون من المهارات التي قُيّمت فقط، وليست مستوى نجاح أو تشخيصًا.</p><table><tr><th>المجال والمهارة</th><th>الدرجة المعتمدة</th><th>اقتراح الذكاء الاصطناعي</th><th>إجابة الطفل</th><th>ملاحظة الذكاء الاصطناعي</th></tr>${a.items.map(x=>`<tr><td>${esc(x.domain)} · ${esc(x.label)}</td><td>${x.score===null?'لم يُقيّم':ar(x.score)+' — '+esc((a.rubricSnapshot.scale||[])[x.score]||'')}</td><td>${x.aiSuggestedScore===null?'—':ar(x.aiSuggestedScore)+' — '+esc((a.rubricSnapshot.scale||[])[x.aiSuggestedScore]||'')}</td><td>${esc(x.evidence||'—')}</td><td>${esc(x.aiFeedback||'—')}</td></tr>`).join('')}</table>${a.notes?`<p style="white-space:pre-wrap">${esc(a.notes)}</p>`:''}</details>`).join('')+'</div>';
 }
 
 /* ========== Home ========== */
@@ -502,13 +568,38 @@ function renderHome(){
 /* ========== Doctor: add passages ========== */
 const newQ=()=>({q:'',skill:'حرفي',type:'mc',options:['','',''],answer:0});
 function openDoctor(){needPin(()=>{
- $('dTitle').value='';$('dText').value='';$('dErr').textContent='';
+ $('dTitle').value='';$('dText').value='';$('dErr').textContent='';dImageData='';$('dImage').value='';$('dOcrConsent').checked=false;$('dOcrStatus').textContent='';$('dImagePreview').removeAttribute('src');$('dImagePreviewWrap').classList.add('hidden');
  dq=[newQ(),newQ(),newQ(),newQ()];
  $('dGrade').innerHTML=[1,2,3,4,5,6].map(g=>`<option value="${g}" ${g==grade?'selected':''}>الصف ${GN[g]}</option>`).join('');
  $('dLevel').innerHTML=[1,2,3].map(l=>`<option value="${l}" ${l==level?'selected':''}>المستوى ${ar(l)} · ${LN[l]}</option>`).join('');
  countWords();renderQs();renderMine();show('doctor');
 });}
 function countWords(){const t=$('dText').value.trim();$('dCount').textContent=ar(t?t.split(/\s+/).length:0)+' كلمة';}
+function validPassageImage(value){return typeof value==='string'&&value.length<=700000&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value)?value:'';}
+function loadPassageImage(input){
+ const file=input.files&&input.files[0];if(!file)return;
+ dImageData='';$('dImagePreview').removeAttribute('src');$('dImagePreviewWrap').classList.add('hidden');
+ $('dOcrConsent').checked=false;$('dOcrStatus').textContent='';
+ if(!file.type.startsWith('image/')||file.size>12*1024*1024){$('dErr').textContent='اختاري صورة بحجم أقل من ١٢ ميغابايت.';input.value='';return;}
+ $('dErr').textContent='جارٍ تجهيز الصورة…';
+ const reader=new FileReader();reader.onerror=()=>{$('dErr').textContent='تعذّر فتح الصورة. جرّبي ملفًا آخر.';};
+ reader.onload=()=>{const image=new Image();image.onerror=()=>{$('dErr').textContent='تعذّر قراءة الصورة. جرّبي صيغة JPG أو PNG.';};image.onload=()=>{
+  let scale=Math.min(1,1400/image.naturalWidth,1800/image.naturalHeight),data='';
+  for(let n=0;n<4;n++){const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));const ctx=canvas.getContext('2d');if(!ctx){$('dErr').textContent='تعذّر تجهيز الصورة.';return;}ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);data=canvas.toDataURL('image/jpeg',[.84,.76,.68,.60][n]);if(data.length<=680000)break;scale*=.78;}
+  if(data.length>680000){$('dErr').textContent='الصورة كبيرة جدًا بعد ضغطها. اختاري صورة أوضح وأصغر.';input.value='';return;}
+  dImageData=data;$('dImagePreview').src=data;$('dImagePreviewWrap').classList.remove('hidden');$('dErr').textContent='تم تجهيز الصورة وإرفاقها بالنص ✅';
+ };image.src=reader.result;};reader.readAsDataURL(file);
+}
+function removePassageImage(){dImageData='';$('dImage').value='';$('dOcrConsent').checked=false;$('dOcrStatus').textContent='';$('dImagePreview').removeAttribute('src');$('dImagePreviewWrap').classList.add('hidden');$('dErr').textContent='تمت إزالة الصورة.';}
+async function extractPassageText(){
+ if(!dImageData)return $('dOcrStatus').textContent='أضيفي صورة أولًا.';
+ if(!$('dOcrConsent').checked)return $('dOcrStatus').textContent='وافقي على إرسال الصورة قبل استخراج النص.';
+ if(!cToken)return $('dOcrStatus').textContent='سجّلي الدخول إلى حساب العيادة من صفحة الإدارة أولًا.';
+ const button=$('dOcrBtn'),status=$('dOcrStatus');button.disabled=true;status.textContent='جارٍ قراءة الصورة…';
+ try{const response=await fetch('/api/ocr-passage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:cToken,consent:true,image:dImageData})});const result=await response.json();if(!response.ok)throw new Error(result.error||'تعذّر استخراج النص.');const text=String(result.text||'').trim();if(!text)throw new Error('لم يظهر نص واضح في الصورة. جرّبي صورة أوضح.');$('dText').value=text;countWords();status.textContent='تم استخراج النص. راجعيه وصححيه قبل الحفظ.';$('dErr').textContent='';}
+ catch(error){status.textContent=error.message||'تعذّر استخراج النص. حاولي مرة أخرى.';}
+ finally{button.disabled=false;}
+}
 function renderQs(){
  $('qCount').textContent=ar(dq.length)+' من ٦';
  $('addQBtn').disabled=dq.length>=6;
@@ -539,14 +630,14 @@ function savePassage(){
   if(dq[i].type=='mc'&&dq[i].options.some(o=>!o.trim())){err=`أكملي خيارات السؤال ${ar(i+1)}.`;break;}
  }
  if(err){$('dErr').textContent=err;return;}
- const p={id:'c'+Date.now(),custom:true,grade:+$('dGrade').value,level:+$('dLevel').value,title,text,
+ const p={id:'c'+Date.now(),custom:true,grade:+$('dGrade').value,level:+$('dLevel').value,title,text,image:dImageData,
   questions:dq.map(q=>({q:q.q.trim(),skill:q.skill,options:q.type=='tf'?['صح','خطأ']:q.options.map(o=>o.trim()),answer:q.answer}))};
- const c=getCustom();c.push(p);localStorage.setItem('sanfour_custom',JSON.stringify(c));
+ try{const c=getCustom();c.push(p);localStorage.setItem('sanfour_custom',JSON.stringify(c));}catch(e){$('dErr').textContent='تعذّر حفظ النص. الصورة كبيرة على مساحة التخزين؛ أزيليها أو اختاري صورة أصغر.';return;}
  grade=p.grade;level=p.level;alert('تم حفظ النص ✅ ستجدينه في قائمة الصف والمستوى المختارين.');goHome();
 }
 function renderMine(){
  const c=getCustom();
- $('myList').innerHTML=c.length?c.map(p=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0"><span>✍️ ${esc(p.title)} — الصف ${GN[p.grade]} · المستوى ${ar(p.level)} · ${ar(p.questions.length)} أسئلة</span><button class="alt small" onclick="delPassage('${p.id}')">حذف</button></div>`).join(''):'<p class="note">لم تضيفي نصوصًا بعد.</p>';
+ $('myList').innerHTML=c.length?c.map(p=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0"><span>✍️ ${p.image?'🖼️ ':''}${esc(p.title)} — الصف ${GN[p.grade]} · المستوى ${ar(p.level)} · ${ar(p.questions.length)} أسئلة</span><button class="alt small" onclick="delPassage('${p.id}')">حذف</button></div>`).join(''):'<p class="note">لم تضيفي نصوصًا بعد.</p>';
 }
 function delPassage(id){if(confirm('حذف هذا النص؟')){localStorage.setItem('sanfour_custom',JSON.stringify(getCustom().filter(p=>p.id!=id)));renderMine();}}
 
@@ -564,336 +655,7 @@ async function downloadPassageImage(p){
   const W=1200,pad=92,ctx0=document.createElement('canvas').getContext('2d');if(!ctx0)throw new Error('canvas');
   ctx0.direction='rtl';
   const titleFont='800 58px Tajawal, sans-serif',bodyFont='400 43px Tajawal, sans-serif',lineH=72;
-  const titleLines=posterWrap(ctx0,p.title,760,titleFont),bodyLines=posterWrap(ctx0,p.text,W-pad*2-40,bodyFont),titleTop=290,titleH=Math.max(82,titleLines.length*74),bodyTop=titleTop+titleH+90,H=bodyTop+bodyLines.length*lineH+190;
-  if(H>28000){alert('النص طويل جدًا لصورة واحدة. اختصريه أو قسّميه إلى مقاطع.');return;}
-  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');if(!ctx)throw new Error('canvas');
-  ctx.fillStyle='#fff9e9';ctx.fillRect(0,0,W,H);posterRoundRect(ctx,34,34,W-68,H-68,52,'#fffdf7','#eedda9');
-  const header=ctx.createLinearGradient(60,55,W-60,170);header.addColorStop(0,'#b9eee4');header.addColorStop(.56,'#fff0b5');header.addColorStop(1,'#ffd5d8');posterRoundRect(ctx,60,60,W-120,150,40,header);
-  ctx.direction='rtl';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle='#254b67';ctx.font='800 48px Tajawal, sans-serif';ctx.fillText('سنفور',W-pad,112);
-  ctx.font='700 28px Tajawal, sans-serif';ctx.fillStyle='#4c6572';ctx.fillText(`الصف ${GN[p.grade]||''} · المستوى ${ar(p.level||1)} · ${LN[p.level||1]||''}`,W-pad,165);
-  posterStar(ctx,125,92,23,'#ff9f43');posterStar(ctx,170,163,14,'#a56de2');posterBook(ctx,108,220);
-  posterRoundRect(ctx,250,235,W-330,titleH+88,34,'#fff0cb','#f1d78d');ctx.fillStyle='#2d3a4a';ctx.font=titleFont;ctx.textAlign='right';ctx.textBaseline='top';titleLines.forEach((line,i)=>ctx.fillText(line,W-pad-28,titleTop+i*74,760));
-  const storyH=bodyLines.length*lineH+76;posterRoundRect(ctx,pad,bodyTop,W-pad*2,storyH,34,'#ffffff','#d8eee9');
-  ctx.fillStyle='#1fa6a0';posterRoundRect(ctx,W-pad-16,bodyTop+26,8,storyH-52,4,'#1fa6a0');
-  ctx.font=bodyFont;ctx.fillStyle='#263b4a';ctx.textAlign='right';ctx.textBaseline='top';bodyLines.forEach((line,i)=>ctx.fillText(line,W-pad-44,bodyTop+38+i*lineH,W-pad*2-105));
-  const footY=bodyTop+storyH+48;posterStar(ctx,pad+30,footY+14,16,'#ffca3c');posterStar(ctx,W-pad-30,footY+14,16,'#ff7a59');ctx.font='700 28px Tajawal, sans-serif';ctx.fillStyle='#526c78';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('قرأتَ اليوم خطوة جديدة نحو النجاح! ⭐',W/2,footY+14);
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('image');
-  const a=document.createElement('a'),url=URL.createObjectURL(blob),safe=(p.title||'قصة').replace(/[\\/:*?"<>|]/g,' ').trim().replace(/\s+/g,'-').slice(0,70)||'قصة';a.href=url;a.download=`${safe}-سنفور.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
- }catch(e){alert('تعذّر إنشاء الصورة. جرّبي مرة أخرى بعد تحميل الصفحة.');}
-}
-function openPassage(id){
- if(!curSid){alert('أضف طالبًا أولًا من زر «+ طالب جديد».');return;}
- P=allPassages().find(p=>p.id==id);
- words=P.text.trim().split(/\s+/);errs=new Set();lastIdx=-1;mode='err';phase='idle';elapsed=0;audioURL=null;
- lastBlob=null;aiPause=new Set();aiRep=new Set();$('aiOut').innerHTML='';
- $('ptitle').textContent=P.title;
- $('rnote').textContent='الطالب: '+studentName(curSid)+' — اضغط «ابدأ القراءة» واطلب منه أن يقرأ بصوت مرتفع.';
- $('startBtn').classList.remove('hidden');$('modeT').classList.remove('hidden');$('stopBtn').classList.add('hidden');$('sbtns').classList.add('hidden');$('modeBtn').classList.remove('sel');
- modeLabel();renderWords();show('read');
-}
-function renderWords(){
- $('ptext').innerHTML=words.map((w,i)=>`<span class="w ${errs.has(i)?'err':''} ${phase=='score'&&i==lastIdx?'last':''} ${phase=='score'&&i>lastIdx?'after':''} ${aiPause.has(i)?'aip':''} ${aiRep.has(i)?'air':''}" onclick="tapWord(${i})">${esc(w)}</span>`).join(' ');
-}
-function tapWord(i){
- if(phase!='score')return;
- if(mode=='last'){lastIdx=i;mode='err';$('modeBtn').classList.remove('sel');
-  $('rnote').textContent='اضغطي على كل كلمة أخطأ فيها الطالب (تصبح برتقالية)، ثم اضغطي «احسب النتيجة».';}
- else{errs.has(i)?errs.delete(i):errs.add(i);}
- renderWords();
-}
-function toggleMode(){mode=mode=='last'?'err':'last';$('modeBtn').classList.toggle('sel',mode=='last');}
-async function startReading(){
- phase='reading';chunks=[];rec=null;lastBlob=null;
- try{
-  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  rec=new MediaRecorder(stream);
-  rec.ondataavailable=e=>chunks.push(e.data);
-  rec.onstop=()=>{lastBlob=new Blob(chunks,{type:rec.mimeType});audioURL=URL.createObjectURL(lastBlob);stream.getTracks().forEach(t=>t.stop());};
-  rec.start();
- }catch(e){rec=null;}
- t0=Date.now();
- $('startBtn').classList.add('hidden');$('modeT').classList.add('hidden');$('stopBtn').classList.remove('hidden');
- const pre=rec?'🔴 جارٍ التسجيل… ':'التسجيل الصوتي غير متاح، لكن المؤقت يعمل. ';
- $('rnote').textContent=pre+(timed?'اضغطي «انتهى» إذا أنهى الطالب النص قبل الوقت.':'لا يوجد حد زمني. اضغطي «انتهى» عندما يتوقف الطالب عن القراءة.');
- tick=setInterval(()=>{
-  const s=Math.floor((Date.now()-t0)/1000);
-  if(timed){$('timer').textContent=ar(Math.max(60-s,0));if(s>=60)stopReading(true);}
-  else{$('timer').textContent=ar(s);if(s>=600)stopReading(true);}
- },250);
-}
-function stopReading(timeUp){
- if(phase!='reading')return;
- clearInterval(tick);
- elapsed=timeUp===true?(timed?60:600):Math.max(1,(Date.now()-t0)/1000);
- if(rec&&rec.state!='inactive')rec.stop();
- phase='score';
- $('stopBtn').classList.add('hidden');$('sbtns').classList.remove('hidden');
- if(timeUp!==true&&confirm('هل قرأ الطالب النص كاملًا حتى آخر كلمة؟')){
-  lastIdx=words.length-1;mode='err';$('modeBtn').classList.remove('sel');
-  $('rnote').textContent='اضغطي على كل كلمة أخطأ فيها الطالب (تصبح برتقالية)، ثم اضغطي «احسب النتيجة».';
- }else{
-  lastIdx=-1;mode='last';$('modeBtn').classList.add('sel');
-  $('rnote').textContent='① اضغطي على آخر كلمة وصل إليها الطالب. ② ثم اضغطي على كل كلمة أخطأ فيها (تصبح برتقالية). ③ ثم اضغطي «احسب النتيجة».';
- }
- renderWords();
-}
-function calcResult(){
- if(lastIdx<0){alert('اضغطي أولًا على آخر كلمة قرأها الطالب.');return;}
- const benchmarkEligible=elapsed>=15;
- if(!benchmarkEligible&&!confirm('انتهت المحاولة قبل ١٥ ثانية. ستُحفظ كتدريب تقديري، ولن تدخل في الرسوم أو توصيات المستوى. ألغِي لإعادة القراءة في جلسة جديدة. هل تريدين المتابعة؟'))return;
- const attempted=lastIdx+1, e=[...errs].filter(i=>i<=lastIdx).length, correct=attempted-e;
- R={wcpm:Math.round(correct/elapsed*60),acc:Math.round(correct/attempted*100),correct,errors:e,secs:Math.round(elapsed),benchmarkEligible};
- const target=TARGETS[P.grade][P.level-1], ok=R.wcpm>=target&&R.acc>=95;
- $('resTitle').textContent=!R.benchmarkEligible?'نتيجة تقديرية — متابعة فقط':R.acc<90?'أحسنت المحاولة! واصل التدريب 🌱':ok?'قراءة رائعة! 🌟':'عمل جيد! استمر 💪';
- $('wcpm').textContent=ar(R.wcpm);
- $('wcpm').nextElementSibling.textContent=R.benchmarkEligible?'كلمة صحيحة في الدقيقة':'كلمة صحيحة في الدقيقة (تقديرية)';
- $('rstats').innerHTML=stat('الدقة',ar(R.acc)+'٪')+stat('كلمات صحيحة',ar(correct))+stat('أخطاء',ar(e))+stat('الزمن',ar(R.secs)+' ث')+stat('الهدف المبدئي',ar(target))
-  +(!R.benchmarkEligible?'<p class="note" style="grid-column:1/-1;color:var(--c);font-weight:700">⚠️ نتيجة تقديرية: القراءة أقل من ١٥ ثانية، ولن تدخل في الرسوم أو توصيات المستوى.</p>':'');
- if(audioURL){$('audio').src=audioURL;$('audio').classList.remove('hidden')}else{$('audio').classList.add('hidden')}
- show('result');
-}
-function startQuestions(){qi=0;answers=[];renderQ();show('quiz');}
-function renderQ(){
- const q=P.questions[qi];
- $('qnum').textContent=`السؤال ${ar(qi+1)} من ${ar(P.questions.length)}`;
- $('qProgressBar').style.width=Math.round((qi+1)/P.questions.length*100)+'%';
- $('qskill').textContent=q.skill;$('qtext').textContent=q.q;
- $('qopts').innerHTML=q.options.map((o,i)=>`<button class="opt" onclick="pick(${i},this)">${esc(o)}</button>`).join('');
- $('nextQ').disabled=true;$('nextQ').textContent=qi==P.questions.length-1?'إنهاء':'التالي';
-}
-function pick(i,el){answers[qi]=i;document.querySelectorAll('.opt').forEach(b=>b.classList.remove('chosen'));el.classList.add('chosen');$('nextQ').disabled=false;}
-function nextQuestion(){qi++;if(qi<P.questions.length)renderQ();else showSummary();}
-function showSummary(){
- const qs=P.questions, right=qs.filter((q,i)=>answers[i]===q.answer).length, comp=Math.round(right/qs.length*100);
- const target=TARGETS[P.grade][P.level-1], sk={};
- qs.forEach((q,i)=>{sk[q.skill]=sk[q.skill]||[0,0];sk[q.skill][1]++;if(answers[i]===q.answer)sk[q.skill][0]++;});
- $('sstats').innerHTML=stat(R.benchmarkEligible?'كلمة في الدقيقة':'كلمة في الدقيقة (تقديرية)',ar(R.wcpm))+stat('الهدف المبدئي',ar(target))+stat('الدقة',ar(R.acc)+'٪')+stat('الفهم',ar(comp)+'٪');
- $('skills').innerHTML='<table><tr><th>المهارة</th><th>النتيجة</th></tr>'+Object.entries(sk).map(([k,v])=>`<tr><td>${k}</td><td>${ar(v[0])} من ${ar(v[1])}</td></tr>`).join('')+'</table>';
- const fluent=R.benchmarkEligible&&R.wcpm>=target&&R.acc>=95, understands=comp>=80;
- let reco;
- if(!R.benchmarkEligible)reco='هذه محاولة قصيرة وتقديرية. لا تُستخدم نتيجتها لتوصية تغيير المستوى؛ أعيدي التقييم بقراءة مدتها ١٥ ثانية أو أكثر.';
- else if(fluent&&understands)reco='قارئ متمكن في هذا المستوى ✅ إذا تكرر ذلك في ٣ جلسات متتالية يُقترح الصعود إلى المستوى التالي.';
- else if(fluent)reco='يقرأ بطلاقة جيدة، لكنه يحتاج دعمًا في الفهم والمفردات.';
- else if(understands)reco='يفهم النص جيدًا رغم بطء القراءة؛ التركيز على الطلاقة وتعرّف الكلمات.';
- else reco='يحتاج دعمًا في الطلاقة والفهم معًا. إذا تكرر ذلك في ٣ جلسات يُقترح مستوى أسهل.';
- if(R.acc<90)reco+=' (الدقة أقل من ٩٠٪)';
- $('reco').textContent=reco;
- const h=getHist();
- h.unshift({sid:curSid,name:studentName(curSid),ts:Date.now(),date:new Date().toLocaleDateString('ar'),title:P.title,grade:P.grade,level:P.level,wcpm:R.wcpm,acc:R.acc,comp,skills:sk,benchmarkEligible:R.benchmarkEligible});
- saveHist(h);
- show('done');
-}
-function showHistory(){needPin(()=>{
- const h=getHist();
- $('htable').innerHTML=h.length?'<table><tr><th>الطالب</th><th>التاريخ</th><th>النص</th><th>كلمة/دقيقة</th><th>الدقة</th><th>الفهم</th></tr>'+h.map(r=>`<tr><td>${esc(studentName(r.sid)||r.name)}</td><td>${r.date}</td><td>${esc(r.title)}</td><td>${ar(r.wcpm)}</td><td>${ar(r.acc)}٪</td><td>${ar(r.comp)}٪</td></tr>`).join('')+'</table>':'<p class="note">لا توجد نتائج بعد.</p>';
- show('history');
-});}
-function clearHistory(){if(confirm('مسح كل النتائج؟')){localStorage.removeItem('sanfour_h');showHistory();}}
-
-/* ========== AI transcription assistant ========== */
-const normAr=s=>String(s).replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\u0621-\u064A]/g,'');
-function alignAI(Pw,H){
- const m=Pw.length,n=H.length,D=[],B=[];
- for(let i=0;i<=m;i++){D[i]=new Array(n+1);B[i]=new Array(n+1);}
- for(let i=0;i<=m;i++)for(let j=0;j<=n;j++){
-  if(!i&&!j){D[0][0]=0;B[0][0]='';continue;}
-  let best=Infinity,b='';
-  if(i&&j){const c=D[i-1][j-1]+(Pw[i-1]==H[j-1]?0:1);if(c<best){best=c;b=Pw[i-1]==H[j-1]?'m':'s';}}
-  if(i&&D[i-1][j]+1<best){best=D[i-1][j]+1;b='d';}
-  if(j&&D[i][j-1]+1<best){best=D[i][j-1]+1;b='i';}
-  D[i][j]=best;B[i][j]=b;}
- let ie=0;for(let i=0;i<=m;i++)if(D[i][n]<=D[ie][n])ie=i;
- const ops=[];let i=ie,j=n;
- while(i>0||j>0){const b=B[i][j];ops.unshift({op:b,p:b=='i'?-1:i-1,h:b=='d'?-1:j-1});if(b=='m'||b=='s'){i--;j--;}else if(b=='d')i--;else j--;}
- return ops;
-}
-function applyAI(hw,text){
- hw=hw.filter(w=>normAr(w.word));
- const ops=alignAI(words.map(normAr),hw.map(w=>normAr(w.word)));
- errs=new Set();aiPause=new Set();aiRep=new Set();
- let last=-1;ops.forEach(o=>{if(o.op=='m'||o.op=='s')last=o.p;});
- let prevP=-1;
- ops.forEach(o=>{
-  if(o.op=='s')errs.add(o.p);
-  if(o.op=='d'&&o.p<=last)errs.add(o.p);
-  if(o.op=='i'&&prevP>=0)aiRep.add(prevP);
-  if(o.p>=0&&o.h>0&&(hw[o.h].start-hw[o.h-1].end)>2)aiPause.add(o.p);
-  if(o.p>=0)prevP=o.p;
- });
- if(last>=0){lastIdx=last;mode='err';$('modeBtn').classList.remove('sel');}
- renderWords();
- $('aiOut').innerHTML=`<div class="card" style="background:var(--bg);margin:10px 0 0"><b>🤖 اقتراحات الذكاء الاصطناعي:</b> ${ar(errs.size)} خطأ مقترح · ${ar(aiPause.size)} توقف طويل · ${ar(aiRep.size)} تكرار محتمل<br>🟧 خطأ مقترح · <span style="border-right:5px solid var(--y);padding-right:4px">توقف طويل قبل الكلمة</span> · <span style="text-decoration:underline wavy var(--t)">تكرار محتمل</span><br>راجعي الاقتراحات، واضغطي على أي كلمة لإضافة خطأ أو إزالته قبل حساب النتيجة.<br><br><b>ما سمعه الذكاء الاصطناعي:</b> ${esc(text)}</div>`;
-}
-async function aiAnalyze(){
- if(!lastBlob){alert('لا يوجد تسجيل صوتي لهذه القراءة. تأكدي من السماح باستخدام الميكروفون.');return;}
- const b=$('aiBtn');b.disabled=true;b.textContent='⏳ جارٍ التحليل…';
- try{
-  const r=await fetch('/api/transcribe',{method:'POST',headers:{'Content-Type':lastBlob.type||'audio/webm'},body:lastBlob});
-  let j={};try{j=await r.json();}catch(e){throw new Error('خدمة الذكاء الاصطناعي غير متاحة على هذا الرابط.');}
-  if(!r.ok)throw new Error(j.error||'خطأ غير معروف');
-  applyAI(j.words||[],j.text||'');
- }catch(e){alert('تعذّر التحليل الآلي: '+e.message+'\nيمكنك متابعة التصحيح يدويًّا.');}
- b.disabled=false;b.textContent='🤖 تحليل بالذكاء الاصطناعي';
-}
- /* ========== Doctor PIN lock ========== */
-let pinNext=null,pinMode='enter',pinFirst='';
-function unlocked(){return Date.now()<+(sessionStorage.getItem('sanfour_unlock')||0)}
-function setUnlocked(){sessionStorage.setItem('sanfour_unlock',Date.now()+10*60000);$('lockBtn').classList.remove('hidden')}
-function lockNow(){sessionStorage.removeItem('sanfour_unlock');$('lockBtn').classList.add('hidden');goHome();}
-function needPin(fn){
- if(unlocked()){setUnlocked();fn();return;}
- pinNext=fn;$('pinIn').value='';$('pinErr').textContent='';
- if(!localStorage.getItem('sanfour_pin')){pinMode='new1';$('pinTitle').textContent='🔐 إنشاء رمز الدكتورة';$('pinNote').textContent='اختاري رمزًا من ٤ إلى ٦ أرقام لقفل صفحات الدكتورة على هذا الجهاز. هذا قفل محلي للتيسير فقط.';}
- else{pinMode='enter';$('pinTitle').textContent='🔒 صفحة الدكتورة';$('pinNote').textContent='أدخلي الرمز للمتابعة.';}
- $('pinBox').classList.remove('hidden');setTimeout(()=>$('pinIn').focus(),50);
-}
-function pinOK(){
- const v=$('pinIn').value.trim();
- if(!/^\d{4,6}$/.test(v)){$('pinErr').textContent='الرمز من ٤ إلى ٦ أرقام.';return;}
- if(pinMode=='new1'){pinFirst=v;pinMode='new2';$('pinIn').value='';$('pinNote').textContent='أعيدي إدخال الرمز للتأكيد.';$('pinErr').textContent='';return;}
- if(pinMode=='new2'){if(v!==pinFirst){pinMode='new1';$('pinIn').value='';$('pinErr').textContent='الرمزان غير متطابقين، حاولي مجددًا.';return;}localStorage.setItem('sanfour_pin',v);}
- else if(v!==localStorage.getItem('sanfour_pin')){$('pinErr').textContent='الرمز غير صحيح.';$('pinIn').value='';return;}
- $('pinBox').classList.add('hidden');setUnlocked();const f=pinNext;pinNext=null;if(f)f();
-}
-function pinCancel(){$('pinBox').classList.add('hidden');pinNext=null;}
-function pinForgot(){if(confirm('إعادة تعيين الرمز تمسح كل بيانات التطبيق على هذا الجهاز (الطلاب والنتائج والنصوص). هل أنتِ متأكدة؟')){Object.keys(localStorage).filter(k=>k.startsWith('sanfour_')).forEach(k=>localStorage.removeItem(k));sessionStorage.clear();location.reload();}}
-
-/* ========== Login gate ========== */
-const meName=()=>sessionStorage.getItem('sanfour_user');
-const RN={admin:'مدير',doctor:'دكتورة / معلمة'};
-function fixRoles(){const u=getUsers();if(u.length&&!u.some(x=>x.role=='admin')){u.forEach((x,i)=>x.role=i==0?'admin':(x.role||'doctor'));saveUsers(u);}}
-const curRole=()=>(getUsers().find(x=>x.u==meName())||{}).role;
-function gateMode(){
- const first=!getUsers().length;
- $('lgTitle').textContent=first?'إنشاء حساب الدكتورة':'تسجيل الدخول';
- $('lgBtn').textContent=first?'إنشاء الحساب':'دخول';
- $('lgPin2').classList.toggle('hidden',!first);
- $('lgHint').textContent=(first?'اختاري اسم مستخدم ورمزًا من ٤ إلى ٦ أرقام. ':'')+'رمز الدخول المحلي قفل للتيسير فقط، وليس حماية لبيانات الجهاز.';
-}
-function loginOK(){
- const u=$('lgUser').value.trim(),p=$('lgPin').value.trim(),users=getUsers();
- $('lgErr').textContent='';
- if(!u){$('lgErr').textContent='اكتبي اسم المستخدم.';return;}
- if(!/^\d{4,6}$/.test(p)){$('lgErr').textContent='الرمز من ٤ إلى ٦ أرقام.';return;}
- let user;
- if(!users.length){
-  if(p!==$('lgPin2').value.trim()){$('lgErr').textContent='الرمزان غير متطابقين.';return;}
-  user={u,pin:p,role:'admin'};saveUsers([user]);
- }else{
-  user=users.find(x=>x.u==u&&x.pin==p);
-  if(!user){$('lgErr').textContent='اسم المستخدم أو الرمز غير صحيح.';$('lgPin').value='';return;}
- }
- localStorage.setItem('sanfour_pin',user.pin);
- sessionStorage.setItem('sanfour_user',user.u);
- enterApp();
-}
-function enterApp(){$('loginGate').classList.add('hidden');$('logoutBtn').classList.remove('hidden');fixRoles();goHome();if(cToken)flushParentRevokes();}
-function logout(){sessionStorage.clear();['lgUser','lgPin','lgPin2'].forEach(i=>$(i).value='');gateMode();$('logoutBtn').classList.add('hidden');$('lockBtn').classList.add('hidden');$('loginGate').classList.remove('hidden');}
-function gateForgot(){if(confirm('إعادة التعيين تمسح الحساب وكل بيانات التطبيق على هذا الجهاز (الطلاب والنتائج والنصوص). هل أنتِ متأكدة؟')){Object.keys(localStorage).filter(k=>k.startsWith('sanfour_')).forEach(k=>localStorage.removeItem(k));sessionStorage.clear();location.reload();}}
-document.addEventListener('keydown',e=>{
- if(e.key!='Enter')return;
- if(!$('loginGate').classList.contains('hidden'))loginOK();
- else if(!$('pinBox').classList.contains('hidden'))pinOK();
-});
-
-/* ========== Admin & users ========== */
-function updateUserBar(){
- if(!meName()){$('userBar').innerHTML='';return;}
- $('userBar').innerHTML=`<span style="font-size:19px">👤 ${esc(meName())} · ${RN[curRole()]||''}</span>`+(curRole()=='admin'?'<button class="alt small" onclick="openAdmin()">⚙️ إدارة المستخدمين</button>':'');
-}
-function openAdmin(){if(curRole()!='admin'){alert('هذه الصفحة للمدير فقط.');return;}needPin(()=>{renderAdmin();show('admin');});}
-function renderAdmin(){
- const users=getUsers(),me=meName();
- $('admErr').textContent='';
- $('admList').innerHTML='<table><tr><th>المستخدم</th><th>الدور</th><th></th></tr>'+users.map((x,i)=>`<tr><td>${esc(x.u)}${x.u==me?' (أنتِ)':''}</td><td><select onchange="setRole(${i},this.value)" ${x.u==me?'disabled':''}><option value="doctor" ${x.role!='admin'?'selected':''}>${RN.doctor}</option><option value="admin" ${x.role=='admin'?'selected':''}>${RN.admin}</option></select></td><td><div class="row"><button class="alt small" onclick="resetPin(${i})">تغيير الرمز</button>${x.u!=me?`<button class="alt small" onclick="delUser(${i})">حذف</button>`:''}</div></td></tr>`).join('')+'</table>';
-}
-function addUser(){
- const u=$('admU').value.trim(),p=$('admPin').value.trim(),r=$('admRole').value,users=getUsers();
- if(!u){$('admErr').textContent='اكتبي اسم المستخدم.';return;}
- if(users.some(x=>x.u==u)){$('admErr').textContent='اسم المستخدم موجود مسبقًا.';return;}
- if(!/^\d{4,6}$/.test(p)){$('admErr').textContent='الرمز من ٤ إلى ٦ أرقام.';return;}
- users.push({u,pin:p,role:r});saveUsers(users);$('admU').value='';$('admPin').value='';renderAdmin();alert('تمت إضافة المستخدم ✅');
-}
-function setRole(i,r){
- const users=getUsers();
- if(r!='admin'&&users[i].role=='admin'&&users.filter(x=>x.role=='admin').length<=1){alert('يجب أن يبقى مدير واحد على الأقل.');renderAdmin();return;}
- users[i].role=r;saveUsers(users);renderAdmin();
-}
-function resetPin(i){
- const p=(prompt('الرمز الجديد (٤–٦ أرقام):')||'').trim();if(!p)return;
- if(!/^\d{4,6}$/.test(p)){alert('الرمز من ٤ إلى ٦ أرقام.');return;}
- const users=getUsers();users[i].pin=p;saveUsers(users);
- if(users[i].u==meName())localStorage.setItem('sanfour_pin',p);
- alert('تم تغيير الرمز ✅');
-}
-function delUser(i){
- const users=getUsers();
- if(users[i].role=='admin'&&users.filter(x=>x.role=='admin').length<=1){alert('لا يمكن حذف المدير الوحيد.');return;}
- if(!confirm('حذف المستخدم «'+users[i].u+'»؟'))return;
- users.splice(i,1);saveUsers(users);renderAdmin();
-}
-
-/* ========== Backup & restore ========== */
-function exportData(){
- const d={app:'sanfour',v:1,date:new Date().toISOString(),data:{}};
- Object.keys(localStorage).filter(k=>k.startsWith('sanfour_')&&!['sanfour_users','sanfour_pin'].includes(k)).forEach(k=>d.data[k]=localStorage.getItem(k));
- const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));
- a.download='sanfour-backup-'+new Date().toISOString().slice(0,10)+'.json';
- document.body.appendChild(a);a.click();a.remove();
-}
-function importData(f){
- if(!f)return;
- const rd=new FileReader();
- rd.onload=()=>{
-  try{
-   const d=JSON.parse(rd.result);
-   if(d.app!=='sanfour'||!d.data)throw 0;
-   if(!confirm('ستُستبدل كل البيانات الحالية على هذا الجهاز بالنسخة الاحتياطية. هل تريدين المتابعة؟'))return;
-   Object.keys(localStorage).filter(k=>k.startsWith('sanfour_')).forEach(k=>localStorage.removeItem(k));
-   Object.entries(d.data).filter(([k,v])=>k.startsWith('sanfour_')&&!['sanfour_users','sanfour_pin'].includes(k)&&typeof v==='string').forEach(([k,v])=>localStorage.setItem(k,v));
-   sessionStorage.clear();
-   alert('تمت الاستعادة ✅ أنشئي حساب دخول محليًا جديدًا؛ رموز الدخول لا تُضمَّن في النسخ الاحتياطية.');
-   location.reload();
-  }catch(e){alert('الملف غير صالح.');}
- };
- rd.readAsText(f);
-}
-
-/* ========== Parent weekly report ========== */
-const PARENT_LINKS_KEY='sfp_parent_links';
-const PARENT_REVOKE_QUEUE_KEY='sfp_parent_revoke_queue';
-const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
-function parentLinks(){try{return JSON.parse(sessionStorage.getItem(PARENT_LINKS_KEY)||'{}');}catch(e){return {};}}
-function parentShareToken(sid){return parentLinks()[sid]||null;}
-function parentData(sid){
- const st=getStudents().find(x=>x.id==sid)||{name:'—'}, now=Date.now(), wk=7*864e5;
- const all=getHist().filter(r=>r.sid==sid).reverse();
- const week=all.filter(r=>r.ts&&now-r.ts<=wk), use=week.length?week:all.slice(-5);
- const measured=use.filter(r=>r.benchmarkEligible!==false);
- return {n:st.name.split(' ')[0],f:new Date(now-wk).toLocaleDateString('ar'),t:new Date(now).toLocaleDateString('ar'),s:use.length,w:measured.map(r=>r.wcpm),c:use.map(r=>r.comp),wk:week.length>0};
-}
-function parentLink(sid){const share=parentShareToken(sid);return share&&share.expiresAt>Date.now()?location.origin+location.pathname+'#parent='+share.token:'';}
-async function parentApi(body){
- const r=await fetch('/api/parent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- let j={};try{j=await r.json();}catch(e){throw new Error('خدمة الروابط الآمنة غير متاحة على هذا الرابط.');}
- if(!r.ok)throw new Error(j.error||'تعذّر إتمام الطلب.');return j;
-}
-function pendingParentRevokes(){try{return JSON.parse(localStorage.getItem(PARENT_REVOKE_QUEUE_KEY)||'[]');}catch(e){return [];}}
-function queueParentRevoke(id){const ids=pendingParentRevokes();if(id&&!ids.includes(id)){ids.push(id);localStorage.setItem(PARENT_REVOKE_QUEUE_KEY,JSON.stringify(ids));}}
-async function flushParentRevokes(){
- if(!cToken)return;
- for(const id of pendingParentRevokes()){
-  try{await parentApi({action:'revoke',token:cToken,shareId:id});const remaining=pendingParentRevokes().filter(x=>x!==id);localStorage.setItem(PARENT_REVOKE_QUEUE_KEY,JSON.stringify(remaining));}
-  catch(e){return;}
- }
-}
-function updateParentShareCard(){
- const token=parentShareToken(profSid),active=token&&token.expiresAt>Date.now(),create=$('parentCreate'),copy=$('parentCopy'),share=$('parentShare'),revoke=$('parentRevoke'),status=$('parentShareStatus');
- if(!create)return;
- const consent=$('parentShareConsent');create.disabled=!cToken||!consent.checked;
- copy.disabled=share.disabled=!active||!token.token;
+  const titleLines=posterWrap(ctx0,p.title,760,titleFont),bodyLines=posterWrap(ctx0,p.text,W-pad*2-40,bodyFont),titleTop=290,titleH=Math.max(82,titleLines.length*74),bodyTop=titleTop+titleH+90,H=bodyTo…7007 tokens truncated….disabled=share.disabled=!active||!token.token;
  revoke.disabled=!active||!token.shareId||!cToken;
  status.textContent=active?token.token?`يوجد رابط نشط حتى ${new Date(token.expiresAt).toLocaleString('ar')}، ويمكن إلغاؤه في أي وقت.`:`يوجد رابط نشط حتى ${new Date(token.expiresAt).toLocaleString('ar')} على جهاز آخر. يمكنك إلغاؤه أو إنشاء رابط جديد.`:token?'انتهت صلاحية الرابط المحفوظ؛ أنشئي رابطًا جديدًا بعد مراجعة الملخص.':cToken?'راجعي الملخص أعلاه ووافقي قبل إنشاء الرابط.':'سجّلي الدخول إلى السحابة من صفحة الإدارة لإنشاء رابط آمن.';
 }
@@ -1120,10 +882,14 @@ async function clinicRename(){const n=$('clName').value.trim();if(!n)return;awai
 if(cToken){cloudPull(true);flushParentRevokes();}
  /* ========== Error types & disfluency ========== */
 const ETYPES=['حركة (تشكيل)','حرف متشابه','همزة / تاء مربوطة','حرف مدّ','لام شمسية / قمرية','استبدال كلمة','حذف كلمة','قلب حروف','سابقة / لاحقة','غير مصنّف'];
-const DTYPES=['تكرار','إطالة صوت','انحباس / توقف طويل'];
+const DTYPES=['تكرار','إطالة صوت','انحباس / توقف طويل','تأخر طويل قبل الكلمة','زمن طويل لقراءة الكلمة'];
+function readingBehaviorCounts(r){
+ const et=r&&r.et||{},dt=r&&r.dt||{};
+ return {missed:+et['حذف كلمة']||0,disfluencies:(+dt['تكرار']||0)+(+dt['إطالة صوت']||0)+(+dt['انحباس / توقف طويل']||0),slowWords:+dt['زمن طويل لقراءة الكلمة']||0,longPauses:+dt['تأخر طويل قبل الكلمة']||0};
+}
 const ETIPS={'حركة (تشكيل)':'قراءة كلمات مشكولة ببطء ثم بسرعة، مع التركيز على الحركة قبل النطق.','حرف متشابه':'بطاقات للحروف المتشابهة (ب/ت/ث، ح/ج/خ، د/ذ) مع التركيز على عدد النقاط ومكانها.','همزة / تاء مربوطة':'تمييز أشكال الهمزة، ونطق التاء المربوطة وصلًا (تاء) ووقفًا (هاء).','حرف مدّ':'التدريب على الفرق بين الحركة القصيرة والمدّ (كَتَبَ / كاتِب).','لام شمسية / قمرية':'تصنيف كلمات إلى شمسية وقمرية وقراءتها بصوت مرتفع.','استبدال كلمة':'القراءة المتكررة للنص نفسه مع تتبّع الكلمات بالإصبع.','حذف كلمة':'تتبّع السطر بالإصبع أو بمسطرة لتقليل تخطّي الكلمات.','قلب حروف':'تهجئة الكلمة حرفًا حرفًا قبل قراءتها كاملة.','سابقة / لاحقة':'تقسيم الكلمة إلى سابقة + أصل + لاحقة قبل القراءة.'};
 let etype={},dtype={},etIdx=-1;
-document.body.insertAdjacentHTML('beforeend',`<div id="etBox" class="hidden" style="position:fixed;left:0;right:0;bottom:0;z-index:120;background:#fff;box-shadow:0 -8px 30px rgba(45,58,74,.25);border-radius:24px 24px 0 0;padding:18px;max-height:70vh;overflow:auto"><div class="row" style="justify-content:space-between"><h2 id="etWord" style="margin:0"></h2><button class="alt small" onclick="$('etBox').classList.add('hidden')">إغلاق</button></div><p class="note" style="margin:8px 0 6px">نوع الخطأ (يُحسب خطأ):</p><div class="row" id="etErr"></div><p class="note" style="margin:12px 0 6px">علامة تأتأة (للرصد فقط، لا تُحسب خطأ):</p><div class="row" id="etDis"></div><div class="row" style="margin-top:14px"><button class="alt small" onclick="clearMark()">✖ إزالة كل العلامات عن الكلمة</button></div></div>`);
+document.body.insertAdjacentHTML('beforeend',`<div id="etBox" class="hidden" style="position:fixed;left:0;right:0;bottom:0;z-index:120;background:#fff;box-shadow:0 -8px 30px rgba(45,58,74,.25);border-radius:24px 24px 0 0;padding:18px;max-height:70vh;overflow:auto"><div class="row" style="justify-content:space-between"><h2 id="etWord" style="margin:0"></h2><button class="alt small" onclick="$('etBox').classList.add('hidden')">إغلاق</button></div><p class="note" style="margin:8px 0 6px">نوع الخطأ (يُحسب خطأ):</p><div class="row" id="etErr"></div><p class="note" style="margin:12px 0 6px">علامة تكرار أو توقف أو بطء (للمتابعة فقط، لا تُحسب خطأ):</p><div class="row" id="etDis"></div><div class="row" style="margin-top:14px"><button class="alt small" onclick="clearMark()">✖ إزالة كل العلامات عن الكلمة</button></div></div>`);
 function openEt(i){
  etIdx=i;$('etWord').textContent='«'+words[i]+'»';
  $('etErr').innerHTML=ETYPES.map((t,k)=>`<button class="etb ${errs.has(i)&&etype[i]==t?'sel':'alt'}" onclick="setEt(${k})">${t}</button>`).join('');
@@ -1131,8 +897,8 @@ function openEt(i){
  $('etBox').classList.remove('hidden');
 }
 function setEt(k){errs.add(etIdx);etype[etIdx]=ETYPES[k];$('etBox').classList.add('hidden');renderWords();}
-function setDt(k){dtype[etIdx]=DTYPES[k];$('etBox').classList.add('hidden');renderWords();}
-function clearMark(){errs.delete(etIdx);delete etype[etIdx];delete dtype[etIdx];$('etBox').classList.add('hidden');renderWords();}
+function setDt(k){aiPause.delete(etIdx);aiRep.delete(etIdx);aiSlow.delete(etIdx);dtype[etIdx]=DTYPES[k];$('etBox').classList.add('hidden');renderWords();renderAISummary();}
+function clearMark(){errs.delete(etIdx);delete etype[etIdx];delete dtype[etIdx];aiPause.delete(etIdx);aiRep.delete(etIdx);aiSlow.delete(etIdx);$('etBox').classList.add('hidden');renderWords();renderAISummary();}
 const _tw=tapWord;
 window.tapWord=function(i){if(phase!='score')return;if(mode=='last'){_tw(i);return;}openEt(i);};
 const _rw2=renderWords;
@@ -1140,11 +906,19 @@ window.renderWords=function(){_rw2();document.querySelectorAll('#ptext .w').forE
 const _op3=openPassage;
 window.openPassage=function(id){etype={};dtype={};_op3(id);};
 const _ai2=applyAI;
-window.applyAI=function(hw,t){_ai2(hw,t);etype={};dtype={};aiPause.forEach(i=>dtype[i]='انحباس / توقف طويل');aiRep.forEach(i=>dtype[i]='تكرار');renderWords();};
+window.applyAI=function(hw,t){
+ const heard=hw.filter(w=>normAr(w.word));_ai2(hw,t);etype={};dtype={};
+ const ops=alignAI(words.map(normAr),heard.map(w=>normAr(w.word)));
+ ops.forEach(o=>{if(o.p>=0&&o.op=='s'&&errs.has(o.p))etype[o.p]='استبدال كلمة';if(o.p>=0&&o.op=='d'&&errs.has(o.p))etype[o.p]='حذف كلمة';if(o.p>=0&&o.h>=0&&Number.isFinite(+heard[o.h].start)&&Number.isFinite(+heard[o.h].end)&&(+heard[o.h].end-+heard[o.h].start)>2)aiSlow.add(o.p);});
+ aiPause.forEach(i=>dtype[i]='تأخر طويل قبل الكلمة');aiRep.forEach(i=>dtype[i]='تكرار');aiSlow.forEach(i=>dtype[i]='زمن طويل لقراءة الكلمة');renderWords();
+};
 const _cr2=calcResult;
 window.calcResult=function(){
+ if(!$('behaviorReviewed').checked){alert('راجعي الكلمات وحددي العلامات إن وُجدت، ثم أكّدي المراجعة قبل حساب النتيجة.');return;}
  if(lastIdx<0){_cr2();return;}
  _cr2();
+ if($('result').classList.contains('hidden'))return;
+ R.behaviorReviewed=true;
  const et={},dt={};
  [...errs].filter(i=>i<=lastIdx).forEach(i=>{const t=etype[i]||'غير مصنّف';et[t]=(et[t]||0)+1;});
  Object.entries(dtype).forEach(([i,t])=>{if(+i<=lastIdx)dt[t]=(dt[t]||0)+1;});
@@ -1154,12 +928,13 @@ const etRows=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><
 const _ss=showSummary;
 window.showSummary=function(){
  _ss();
- const h=getHist();if(h[0]){h[0].et=R.et||{};h[0].dt=R.dt||{};saveHist(h);}
+ const h=getHist();if(h[0]){h[0].et=R.et||{};h[0].dt=R.dt||{};h[0].behaviorReviewed=!!R.behaviorReviewed;saveHist(h);}
  let card=$('etCard');
  if(!card){$('skills').closest('.card').insertAdjacentHTML('afterend','<div class="card" id="etCard"></div>');card=$('etCard');}
- card.innerHTML='<h2>أنواع الأخطاء وعلامات التأتأة</h2>'
+  const b=readingBehaviorCounts(R);
+  card.innerHTML='<h2>تقييم سلوك القراءة</h2><p class="note">ملخص للمؤشرات المسجلة في هذه الجلسة. العلامات تقديرية وتحتاج مراجعة الأخصائية، ولا تُعد تشخيصًا.</p><div class="stats">'+stat('كلمات محذوفة',ar(b.missed))+stat('علامات تكرار أو إطالة أو انحباس',ar(b.disfluencies))+stat('كلمات استغرق نطقها أكثر من ثانيتين',ar(b.slowWords))+stat('توقف قبل الكلمة لأكثر من ثانيتين',ar(b.longPauses))+'</div><h3>تفاصيل العلامات</h3>'
   +(Object.keys(R.et||{}).length?`<table><tr><th>نوع الخطأ</th><th>العدد</th></tr>${etRows(R.et)}</table>`:'<p class="note">لا توجد أخطاء مسجّلة.</p>')
-  +(Object.keys(R.dt||{}).length?`<table style="margin-top:12px"><tr><th>علامة تأتأة (للرصد فقط)</th><th>العدد</th></tr>${etRows(R.dt)}</table>`:'');
+  +(Object.keys(R.dt||{}).length?`<table style="margin-top:12px"><tr><th>توقف أو تكرار أو بطء (للرصد فقط)</th><th>العدد</th></tr>${etRows(R.dt)}</table>`:'');
 };
 const _apc2=addParentCard;
 window.addParentCard=function(){
@@ -1167,14 +942,17 @@ window.addParentCard=function(){
  if(!profSid||$('etProf'))return;
  const ss=getHist().filter(r=>r.sid==profSid);
  const et={},dt={};let dsess=0;
- ss.forEach(r=>{Object.entries(r.et||{}).forEach(([k,v])=>et[k]=(et[k]||0)+v);const d=r.dt||{};if(Object.keys(d).length)dsess++;Object.entries(d).forEach(([k,v])=>dt[k]=(dt[k]||0)+v);});
+ ss.forEach(r=>{Object.entries(r.et||{}).forEach(([k,v])=>et[k]=(et[k]||0)+v);const d=r.dt||{};if(['تكرار','إطالة صوت','انحباس / توقف طويل'].some(k=>+d[k]>0))dsess++;Object.entries(d).forEach(([k,v])=>dt[k]=(dt[k]||0)+v);});
  if(!Object.keys(et).length&&!Object.keys(dt).length)return;
  const top=Object.entries(et).filter(([k])=>ETIPS[k]).sort((a,b)=>b[1]-a[1]).slice(0,2);
  let html='<div class="card" id="etProf"><h2>🔤 أنواع الأخطاء (كل الجلسات)</h2>';
+ const observed=ss.filter(r=>r.behaviorReviewed===true||Object.keys(r.et||{}).length||Object.keys(r.dt||{}).length),latest=observed[0],bc=readingBehaviorCounts(latest);
+ if(latest)html+=`<p class="note">آخر جلسة مسجلة (${esc(latest.date||'')})</p><div class="stats">${stat('كلمات محذوفة',ar(bc.missed))+stat('علامات تكرار أو إطالة أو انحباس',ar(bc.disfluencies))+stat('كلمات استغرق نطقها أكثر من ثانيتين',ar(bc.slowWords))+stat('توقف قبل الكلمة لأكثر من ثانيتين',ar(bc.longPauses))}</div>`;
  html+=Object.keys(et).length?`<table><tr><th>نوع الخطأ</th><th>العدد</th></tr>${etRows(et)}</table>`:'<p class="note">لا توجد أخطاء مصنّفة بعد.</p>';
  if(top.length)html+='<h3 style="margin:16px 0 6px">💡 أنشطة مقترحة</h3>'+top.map(([k])=>`<p style="font-size:19px;margin:6px 0">• <b>${k}:</b> ${ETIPS[k]}</p>`).join('');
- if(Object.keys(dt).length)html+=`<h3 style="margin:16px 0 6px">علامات التأتأة (للرصد فقط)</h3><table><tr><th>العلامة</th><th>العدد</th></tr>${etRows(dt)}</table><p class="note">رُصدت في ${ar(dsess)} جلسة.</p>`;
- if(dsess>=3)html+='<p style="font-size:19px;color:var(--c);font-weight:700">⚠️ رُصدت علامات تأتأة في ٣ جلسات أو أكثر؛ يُقترح استشارة أخصائي النطق واللغة.</p>';
+ if(Object.keys(dt).length)html+=`<h3 style="margin:16px 0 6px">التكرار والتوقف وبطء القراءة (للرصد فقط)</h3><table><tr><th>العلامة</th><th>العدد</th></tr>${etRows(dt)}</table><p class="note">رُصدت في ${ar(dsess)} جلسة.</p>`;
+ if(observed.length)html+=`<h3 style="margin:16px 0 6px">تطور المؤشرات في آخر الجلسات</h3><table><tr><th>التاريخ</th><th>كلمات محذوفة</th><th>علامات التكرار أو الإطالة أو الانحباس</th><th>كلمات نطقها طويل</th><th>توقف طويل قبل كلمة</th></tr>${observed.slice(0,10).map(r=>{const c=readingBehaviorCounts(r);return `<tr><td>${esc(r.date||'—')}</td><td>${ar(c.missed)}</td><td>${ar(c.disfluencies)}</td><td>${ar(c.slowWords)}</td><td>${ar(c.longPauses)}</td></tr>`;}).join('')}</table>`;
+ if(dsess>=3)html+='<p style="font-size:19px;color:var(--c);font-weight:700">⚠️ ظهرت علامات تكرار أو إطالة أو انحباس في ٣ جلسات أو أكثر؛ راجعيها مع الأخصائية المختصة.</p>';
  html+='<p class="note">هذه المؤشرات للمتابعة التربوية فقط، وليست تشخيصًا.</p></div>';
  $('prBody').insertAdjacentHTML('beforeend',html);
 };
@@ -1190,7 +968,7 @@ function buildReport(sid,notes){
  ss.forEach(r=>{
   Object.entries(r.skills||{}).forEach(([k,v])=>{sk[k]=sk[k]||[0,0];sk[k][0]+=v[0];sk[k][1]+=v[1];});
   Object.entries(r.et||{}).forEach(([k,v])=>et[k]=(et[k]||0)+v);
-  const d=r.dt||{};if(Object.keys(d).length)dsess++;Object.entries(d).forEach(([k,v])=>dt[k]=(dt[k]||0)+v);
+  const d=r.dt||{};if(['تكرار','إطالة صوت','انحباس / توقف طويل'].some(k=>+d[k]>0))dsess++;Object.entries(d).forEach(([k,v])=>dt[k]=(dt[k]||0)+v);
  });
  const top=Object.entries(et).filter(([k])=>ETIPS[k]).sort((a,b)=>b[1]-a[1]).slice(0,2);
  const c=typeof getConsent=='function'?getConsent(sid):null;
@@ -1215,7 +993,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 <h2>ملخص الأداء</h2><div class="grid">${S('عدد الجلسات',ar(ss.length))+S('آخر سرعة صالحة للمقارنة',lastBenchmark?ar(lastBenchmark.wcpm):'—')+S('نتائج قابلة للمقارنة',ar(benchmarkSessions.length))+S('الهدف المبدئي',target!=null?ar(target):'—')+S('متوسط الدقة',ar(avg(ss.map(r=>r.acc)))+'٪')+S('متوسط الفهم',ar(avg(cp))+'٪')}</div><p class="note">أداة متابعة تعليمية وليست تشخيصًا. الجلسات الأقصر من ١٥ ثانية مستبعدة من مقارنة السرعة والتوصية.</p>
 <div class="two"><div class="box"><h2>تطور سرعة القراءة</h2>${wc.length?chart(wc,Math.max(...wc,target||0,10)*1.2,'#1FA6A0',target):'<p class="note">لا توجد قراءات مدتها ١٥ ثانية أو أكثر.</p>'}<p class="note">الأقدم على اليمين، والأحدث على اليسار. الخط المتقطع = الهدف.</p></div><div class="box"><h2>تطور الفهم (٪)</h2>${chart(cp,110,'#FF7A59',80)}<p class="note">الخط المتقطع = ٨٠٪.</p></div></div>
 <div class="two"><div class="box"><h2>الفهم حسب المهارة</h2>${Object.keys(sk).length?`<table><tr><th>المهارة</th><th>الصحيح</th><th>النسبة</th></tr>${Object.entries(sk).map(([k,v])=>`<tr><td>${k}</td><td>${ar(v[0])} / ${ar(v[1])}</td><td>${ar(Math.round(v[0]/v[1]*100))}٪</td></tr>`).join('')}</table>`:'<p class="note">لا توجد بيانات.</p>'}</div>
-<div class="box"><h2>أنواع الأخطاء</h2>${Object.keys(et).length?`<table><tr><th>النوع</th><th>العدد</th></tr>${etRows(et)}</table>`:'<p class="note">لا توجد أخطاء مصنّفة.</p>'}${Object.keys(dt).length?`<h2>علامات التأتأة (للرصد)</h2><table><tr><th>العلامة</th><th>العدد</th></tr>${etRows(dt)}</table><p class="note">رُصدت في ${ar(dsess)} جلسة.</p>`:''}${dsess>=3?'<p class="warn">⚠️ يُقترح استشارة أخصائي النطق واللغة.</p>':''}</div></div>
+<div class="box"><h2>أنواع الأخطاء</h2>${Object.keys(et).length?`<table><tr><th>النوع</th><th>العدد</th></tr>${etRows(et)}</table>`:'<p class="note">لا توجد أخطاء مصنّفة.</p>'}${Object.keys(dt).length?`<h2>تكرار أو توقف أو بطء (للمتابعة فقط)</h2><table><tr><th>العلامة</th><th>العدد</th></tr>${etRows(dt)}</table><p class="note">رُصدت في ${ar(dsess)} جلسة.</p>`:''}${dsess>=3?'<p class="warn">⚠️ ظهرت علامات تكرار أو إطالة أو انحباس في ٣ جلسات أو أكثر؛ راجعوها مع الأخصائية المختصة.</p>':''}</div></div>
 <h2>التوصية</h2><div class="box"><p style="font-size:16px;margin:0">${recommend(ss)}</p>${top.length?'<p style="margin:8px 0 0"><b>أنشطة مقترحة:</b></p>'+top.map(([k])=>`<p style="margin:4px 0">• <b>${k}:</b> ${ETIPS[k]}</p>`).join(''):''}</div>
 <h2>آخر الجلسات</h2><table><tr><th>التاريخ</th><th>النص</th><th>المستوى</th><th>كلمة/دقيقة</th><th>الحالة</th><th>الدقة</th><th>الفهم</th></tr>${ss.slice(-10).reverse().map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.title)}</td><td>${r.grade?GN[r.grade]+' · '+ar(r.level):'—'}</td><td>${ar(r.wcpm)}</td><td>${r.benchmarkEligible===false?'تقديرية · قصيرة':'صالحة للمقارنة'}</td><td>${ar(r.acc)}٪</td><td>${ar(r.comp)}٪</td></tr>`).join('')}</table>
 <h2>ملاحظات الدكتورة</h2><div class="box">${notes?`<p style="font-size:15px;white-space:pre-wrap;margin:0">${esc(notes)}</p>`:'<div class="lines"><div></div><div></div><div></div></div>'}</div>

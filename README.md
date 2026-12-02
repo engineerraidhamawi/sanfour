@@ -22,22 +22,25 @@ An Arabic, right-to-left web app that helps doctors, reading specialists and tea
 ### 🤖 AI transcription assistant
 - After a reading, the recording is sent to `/api/transcribe` (a Vercel serverless function) → **Groq Whisper `whisper-large-v3`** (Arabic, word-level timestamps)
 - The transcript is aligned to the passage (Arabic-normalized edit-distance alignment) and **pre-marks**:
-  - suspected substitutions and omissions (errors)
+  - suspected substitutions and omitted words (errors)
   - long pauses (more than 2 s before a word)
+  - words with over 2 s of speaking time
   - possible repetitions (inserted words)
 - **The AI suggests and the doctor confirms.** Every mark can be edited before scoring.
 - Known limits: the AI can "auto-correct" misreadings and often misses repetitions and prolongations.
+- Session review keeps separate counts for omitted words, repetitions/prolongations/blocks, long pauses before words, and long word-reading times; these are observations for specialist review, not diagnoses.
 
 ### Comprehension
 - Questions after each passage (multiple choice / true-false), tagged by skill: حرفي، استنتاجي، مفردات، ترتيب الأحداث، الفكرة الرئيسة، نقدي
 - A per-skill breakdown, plus a fluency × comprehension interpretation
-- **Specialist-scored comprehension assessment:** a grade-specific rubric for the 12 skills in five domains, with editable score descriptions, enabled skills, and 1–5 weights; defaults to a 0–2 scale and equal weights
+- **AI-assisted comprehension assessment:** specialists signed into a clinic account can enter a passage and the child's responses, then request suggested rubric scores and short rationales; explicit consent is required before sending this text to Groq, the app omits the student's name and ID fields (free text must also avoid identifying details), and a specialist must review and approve scores before saving
+- Grade-specific rubric for 12 skills in five domains, with editable score descriptions, enabled skills, and 1–5 weights; defaults to a 0–2 scale and equal weights
 - Unassessed skills are excluded from the weighted calculation; the app shows the arithmetic result without pass bands, diagnoses, or automatic placement decisions
 - Each saved assessment keeps a snapshot of its rubric version so later specialist changes do not rewrite historical scores
 
 ### Doctor tools
-- **Add custom passages** with 4–6 skill-tagged questions
-- **Student profiles:** WCPM and comprehension charts (right-to-left), per-skill totals, session history, and a level recommendation based on the last 3 sessions at the same level
+- **Add custom passages from a page photo:** upload a compressed image, optionally ask Groq to extract the text with explicit consent, review and correct the text, then add 4–6 skill-tagged questions. The image is shown to the child; the text layer supports individual-word scoring. The photo is sent to Groq only when the specialist opts in and requests extraction.
+- **Student profiles:** WCPM and comprehension trend curves (right-to-left), per-skill totals, session history, and a level recommendation based on the last 3 sessions at the same level
 - **Parent weekly report:** a preview-first, revocable link (WhatsApp / copy) containing only a summary snapshot; expires after 7 days
 
 ### Child experience
@@ -79,10 +82,10 @@ Student and session data live in browser **localStorage**, per device and per do
 |---|---|
 | `sanfour_users` | Local convenience accounts `{u, pin, role}`; never included in clinic sync or backups |
 | `sanfour_students` | Students `{id, name, consent}` |
-| `sanfour_h` | Session history `{sid, ts, date, title, grade, level, wcpm, acc, comp, skills}` |
+| `sanfour_h` | Session history `{sid, ts, date, title, grade, level, wcpm, acc, comp, skills, et, dt}`; `et` stores reading errors and `dt` stores observational pause/disfluency/word-time markers |
 | `sanfour_custom` | Doctor-authored passages |
 | `sanfour_rubrics` | Per-grade specialist rubric versions and score descriptions |
-| `sanfour_assessments` | Specialist-entered skill scores, evidence notes, and the rubric snapshot used |
+| `sanfour_assessments` | Specialist-reviewed skill scores, student responses, AI feedback when used, and the rubric snapshot used |
 | `sanfour_pin` | Local doctor-page convenience lock; never included in clinic sync or backups |
 | `sanfour_cur`, `sanfour_timed` | Session settings |
 
