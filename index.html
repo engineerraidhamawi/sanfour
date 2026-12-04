@@ -65,6 +65,8 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 #read .card:first-child{display:flex;flex-direction:column;max-height:calc(100vh - 150px);margin-bottom:0}
 #read h2{font-size:22px;margin:0}
 #read .reading-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#read .reading-heading>div:first-child{flex:1;min-width:220px;padding:14px 18px;border-radius:22px;background:linear-gradient(115deg,#fff1d2,#eaf8ff 60%,#f6eafa);position:relative;overflow:hidden}
+#read .reading-heading>div:first-child:after{content:"✦  ☁  ✦";position:absolute;left:18px;bottom:8px;color:#efaebc;font-size:20px;letter-spacing:8px;opacity:.7}
 #read .story-chip{display:inline-flex;align-items:center;gap:6px;background:#e5f7f3;color:#176d68;border-radius:999px;padding:6px 12px;font-weight:800}
 #read .image-download{background:linear-gradient(135deg,#ffca3a,#ff9f43);color:#43340b;box-shadow:0 4px 0 #e2a927}
 #read .image-download:hover{transform:translateY(-2px)}
@@ -72,9 +74,23 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 #rnote{margin:4px 0}
 #ptext{overflow:auto;flex:1;min-height:120px;font-size:clamp(20px,2.6vw,30px);line-height:2.05;padding:14px 18px;background:linear-gradient(150deg,#fffdf7,#fff6dd);border:2px solid #f5dda0;border-radius:22px;box-shadow:inset 0 0 0 5px rgba(255,255,255,.68)}
 .passage-photo{display:block;width:auto;max-width:100%;max-height:68vh;object-fit:contain;margin:12px auto 18px;border:3px solid #fff;border-radius:18px;box-shadow:0 6px 20px rgba(45,58,74,.14)}
+.home-adventure{position:relative;margin:14px 0 18px;border-radius:24px;background:#51b7e5;box-shadow:0 8px 22px rgba(53,91,116,.16);overflow:hidden;isolation:isolate}
+.home-adventure>img{display:block;width:100%;height:auto;filter:none}
+.home-adventure-copy{position:absolute;top:52%;left:44%;width:43%;transform:translateY(-50%);padding:clamp(7px,1vw,12px);border:2px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.94);box-shadow:0 4px 14px rgba(31,83,115,.16);text-align:center;color:#20506b}
+.home-adventure-copy h2{margin:0;font-size:clamp(15px,2.6vw,27px);line-height:1.35;color:#20506b}
+.home-adventure-copy p{margin:4px 0 0;font-size:clamp(12px,1.8vw,18px);line-height:1.45;color:#365e76}
+.story-doodles{margin:0 0 4px;color:#e3a83b;font-size:15px;letter-spacing:3px}
+@media(max-width:600px){.home-adventure{border-radius:16px}.home-adventure-copy{top:52%;left:43%;width:45%;padding:6px;border-radius:12px}.home-adventure-copy h2{font-size:clamp(12px,3.8vw,17px)}.home-adventure-copy p{font-size:clamp(11px,2.8vw,13px)}#read .reading-heading>div:first-child{width:100%}}
 #read .passage-photo{max-height:min(38vh,360px);flex:none}
 #read .story-doodles{color:#e79f21;font-size:19px;letter-spacing:8px;margin:0 0 4px}
-#aiOut{max-height:28vh;overflow:auto}
+#aiOut{margin:8px 0}
+.ai-report-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 18px;background:linear-gradient(135deg,#fff,#edf8ff);border:2px solid #b9dbe9;border-radius:18px;color:var(--s);text-align:right}
+.ai-report-preview:hover{border-color:var(--t)}
+.ai-report-backdrop{position:fixed;inset:0;z-index:220;background:rgba(30,42,55,.72);display:flex;align-items:center;justify-content:center;padding:clamp(8px,2vw,24px)}
+.ai-report-dialog{display:flex;flex-direction:column;width:min(1100px,100%);height:min(92vh,1000px);height:min(92dvh,1000px);max-height:100%;overflow:auto;background:#fff;border-radius:24px;padding:clamp(16px,3vw,30px);box-shadow:0 18px 60px rgba(0,0,0,.28)}
+.ai-report-transcript{flex:1;min-height:180px;max-height:52vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;text-align:start;font-size:clamp(20px,2.4vw,27px);line-height:2;padding:18px;background:#fffaf0;border:2px solid #f1dfae;border-radius:18px}
+.ai-report-opt{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;margin-top:14px;background:#eaf7f4;border-radius:16px;font-size:18px}
+.ai-report-opt input{width:auto;flex:none;margin-top:7px}
 .timer{font-size:30px;font-weight:800;color:var(--c);min-width:60px;text-align:center}
 #cfBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 #cfBar button{font-size:14px!important;padding:5px 12px!important}
@@ -131,6 +147,7 @@ td,th{padding:8px;border-bottom:1px solid #eee;text-align:right}
 <main>
 <section id="home">
  <div class="row" id="userBar" style="justify-content:space-between;margin-top:8px"></div>
+ <div class="home-adventure"><img src="sanfour-reading-room.png" alt="طفلان يقرآن قصة في غرفة سنفور المليئة بالكتب"><div class="home-adventure-copy"><h2>كل قصة تفتح مغامرة جديدة!</h2><p>اقرأ، تخيّل، وانطلق مع سنفور ✨</p></div></div>
  <div class="card"><h2>الطالب</h2>
   <div class="row">
    <select id="sSel" onchange="curSid=this.value;localStorage.setItem('sanfour_cur',curSid)"></select>
@@ -312,7 +329,7 @@ const studentName=id=>(getStudents().find(x=>x.id==id)||{}).name||'—';
 let grade=2,level=2,P=null,words=[],errs=new Set(),lastIdx=-1,mode='err',phase='idle',t0=0,elapsed=0,tick=null,rec=null,chunks=[],audioURL=null,qi=0,answers=[],R={},dq=[],dImageData='';
 let curSid=localStorage.getItem('sanfour_cur')||'',profSid='';
 let timed=localStorage.getItem('sanfour_timed')==='1';
-let lastBlob=null,aiPause=new Set(),aiRep=new Set(),aiSlow=new Set(),aiTranscript='';
+let lastBlob=null,aiPause=new Set(),aiRep=new Set(),aiSlow=new Set(),aiTranscript='',aiReportSnapshot=null,aiReportIncluded=false;
 const SECTIONS=['home','students','profile','assessment','doctor','rubricSettings','read','result','quiz','done','summary','history','admin','parent'];
 function show(id){SECTIONS.forEach(s=>$(s).classList.toggle('hidden',s!==id));if(id=='profile')addParentCard();window.scrollTo(0,0)}
 function goHome(){renderHome();show('home');}
@@ -671,9 +688,10 @@ async function downloadPassageImage(p){
 }
 function openPassage(id){
  if(!curSid){alert('أضف طالبًا أولًا من زر «+ طالب جديد».');return;}
+ R={};
  P=allPassages().find(p=>p.id==id);
  words=P.text.trim().split(/\s+/);errs=new Set();lastIdx=-1;mode='err';phase='idle';elapsed=0;audioURL=null;
- lastBlob=null;aiPause=new Set();aiRep=new Set();aiSlow=new Set();aiTranscript='';$('aiOut').innerHTML='';$('behaviorReviewed').checked=false;$('behaviorReviewWrap').classList.add('hidden');
+ lastBlob=null;aiPause=new Set();aiRep=new Set();aiSlow=new Set();aiTranscript='';aiReportSnapshot=null;aiReportIncluded=false;$('aiOut').innerHTML='';$('behaviorReviewed').checked=false;$('behaviorReviewWrap').classList.add('hidden');
  $('ptitle').textContent=P.title;
  const image=validPassageImage(P.image);if(image){$('pimage').src=image;$('pimage').classList.remove('hidden');$('ptextToggle').classList.remove('hidden');$('ptextToggle').textContent='عرض الكلمات اللازمة للتقييم';$('ptext').classList.add('hidden');}else{$('pimage').removeAttribute('src');$('pimage').classList.add('hidden');$('ptextToggle').classList.add('hidden');$('ptext').classList.remove('hidden');}
  $('rnote').textContent='الطالب: '+studentName(curSid)+' — اضغط «ابدأ القراءة» واطلب منه أن يقرأ بصوت مرتفع.';
@@ -735,7 +753,7 @@ function calcResult(){
  const benchmarkEligible=elapsed>=15;
  if(!benchmarkEligible&&!confirm('انتهت المحاولة قبل ١٥ ثانية. ستُحفظ كتدريب تقديري، ولن تدخل في الرسوم أو توصيات المستوى. ألغِي لإعادة القراءة في جلسة جديدة. هل تريدين المتابعة؟'))return;
  const attempted=lastIdx+1, e=[...errs].filter(i=>i<=lastIdx).length, correct=attempted-e;
- R={wcpm:Math.round(correct/elapsed*60),acc:Math.round(correct/attempted*100),correct,errors:e,secs:Math.round(elapsed),benchmarkEligible};
+ R={sessionId:'r'+Date.now(),wcpm:Math.round(correct/elapsed*60),acc:Math.round(correct/attempted*100),correct,errors:e,secs:Math.round(elapsed),benchmarkEligible};
  const target=TARGETS[P.grade][P.level-1], ok=R.wcpm>=target&&R.acc>=95;
  $('resTitle').textContent=!R.benchmarkEligible?'نتيجة تقديرية — متابعة فقط':R.acc<90?'أحسنت المحاولة! واصل التدريب 🌱':ok?'قراءة رائعة! 🌟':'عمل جيد! استمر 💪';
  $('wcpm').textContent=ar(R.wcpm);
@@ -772,7 +790,7 @@ function showSummary(){
  if(R.acc<90)reco+=' (الدقة أقل من ٩٠٪)';
  $('reco').textContent=reco;
  const h=getHist();
- h.unshift({sid:curSid,name:studentName(curSid),ts:Date.now(),date:new Date().toLocaleDateString('ar'),title:P.title,grade:P.grade,level:P.level,wcpm:R.wcpm,acc:R.acc,comp,skills:sk,benchmarkEligible:R.benchmarkEligible});
+ h.unshift({id:R.sessionId,sid:curSid,name:studentName(curSid),ts:Date.now(),date:new Date().toLocaleDateString('ar'),title:P.title,grade:P.grade,level:P.level,wcpm:R.wcpm,acc:R.acc,comp,skills:sk,benchmarkEligible:R.benchmarkEligible});
  saveHist(h);
  show('done');
 }
@@ -816,9 +834,22 @@ function applyAI(hw,text){
  });
  if(last>=0){lastIdx=last;mode='err';$('modeBtn').classList.remove('sel');}
  renderWords();
- aiTranscript=text;renderAISummary();
+ aiTranscript=text;aiReportSnapshot={transcript:String(text||'').slice(0,12000),counts:{errors:errs.size,repetitions:aiRep.size,longPauses:aiPause.size,slowWords:aiSlow.size}};renderAISummary();
 }
-function renderAISummary(){if(!aiTranscript)return;$('aiOut').innerHTML=`<div class="card" style="background:var(--bg);margin:10px 0 0"><b>🤖 اقتراحات الذكاء الاصطناعي:</b> ${ar(errs.size)} خطأ محتمل · ${ar(aiRep.size)} تكرار محتمل · ${ar(aiPause.size)} توقف قبل الكلمة لأكثر من ثانيتين · ${ar(aiSlow.size)} كلمة استغرق نطقها أكثر من ثانيتين<br>🟧 كلمة بحاجة لمراجعة · <span style="border-right:5px solid var(--y);padding-right:4px">توقف قبل الكلمة</span> · <span style="text-decoration:underline wavy var(--t)">تكرار محتمل</span> · <span style="background:#e3f5ff;padding:2px 5px">زمن نطق طويل</span><br>هذه مؤشرات مقترحة من التسجيل؛ راجعيها واضغطي على أي كلمة لتصحيح علامتها قبل حساب النتيجة.<br><br><b>ما سمعه الذكاء الاصطناعي:</b> ${esc(aiTranscript)}</div>`;}
+function renderAISummary(){if(!aiTranscript)return;const c=aiReportSnapshot&&aiReportSnapshot.counts||{errors:errs.size,repetitions:aiRep.size,longPauses:aiPause.size,slowWords:aiSlow.size};$('aiOut').innerHTML=`<button id="aiReportOpen" type="button" class="ai-report-preview" onclick="openAIReport()"><span><b>🤖 تقرير التحليل بالذكاء الاصطناعي</b><br><span class="note">${ar(c.errors)} أخطاء محتملة · ${ar(c.repetitions)} تكرارات · ${ar(c.longPauses)} توقفات طويلة · ${ar(c.slowWords)} كلمات بطيئة</span></span><span aria-hidden="true">عرض التقرير الكامل ←</span></button>`;}
+function openAIReport(){
+ if(!aiReportSnapshot)return;
+ const c=aiReportSnapshot.counts;$('aiReportStats').innerHTML=stat('أخطاء محتملة',ar(c.errors))+stat('تكرارات محتملة',ar(c.repetitions))+stat('توقفات طويلة',ar(c.longPauses))+stat('كلمات استغرق نطقها أكثر من ثانيتين',ar(c.slowWords));
+ $('aiReportTranscript').textContent=aiReportSnapshot.transcript||'لم يتوفر نص مفرغ.';$('aiReportInclude').checked=aiReportIncluded;$('aiReportSaveStatus').textContent=aiReportIncluded?'تم اختيار هذا التقرير للإضافة إلى تقرير الدكتورة.':'';$('aiReportModal').classList.remove('hidden');$('aiReportClose').focus();
+}
+function closeAIReport(){$('aiReportModal').classList.add('hidden');const opener=$('aiReportOpen');if(opener)opener.focus();}
+function toggleAIReportInclusion(checked){
+ aiReportIncluded=!!checked;const history=getHist(),saved=history.find(x=>x.id&&x.id===R.sessionId);
+ if(saved){saved.includeAIReport=aiReportIncluded;saved.aiReport=aiReportIncluded&&aiReportSnapshot?JSON.parse(JSON.stringify(aiReportSnapshot)):null;saveHist(history);}
+ $('aiReportSaveStatus').textContent=aiReportIncluded?'تم اختيار التقرير؛ سيظهر في تقرير الدكتورة بعد حفظ الجلسة.':'لن يُضاف هذا التقرير إلى تقرير الدكتورة.';
+}
+document.body.insertAdjacentHTML('beforeend',`<div id="aiReportModal" class="ai-report-backdrop hidden" role="presentation" onclick="if(event.target===this)closeAIReport()"><section class="ai-report-dialog" role="dialog" aria-modal="true" aria-labelledby="aiReportTitle" aria-describedby="aiReportDescription"><div class="row" style="justify-content:space-between;align-items:center"><h2 id="aiReportTitle">🤖 التقرير الكامل للتحليل</h2><button id="aiReportClose" type="button" class="alt small" onclick="closeAIReport()">إغلاق</button></div><p id="aiReportDescription" class="note">هذا تفريغ ومؤشرات اقترحها الذكاء الاصطناعي من التسجيل. راجعيها يدويًا؛ ليست تشخيصًا ولا نتيجة معتمدة.</p><div id="aiReportStats" class="stats"></div><h3>النص الكامل الذي سمعه الذكاء الاصطناعي</h3><div id="aiReportTranscript" class="ai-report-transcript" dir="auto"></div><label class="ai-report-opt"><input id="aiReportInclude" type="checkbox" onchange="toggleAIReportInclusion(this.checked)"> أدرج هذا التقرير كدليل على سير التقييم في تقرير الدكتورة (PDF).</label><p id="aiReportSaveStatus" class="note" aria-live="polite"></p></section></div>`);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('aiReportModal').classList.contains('hidden'))closeAIReport();});
 async function aiAnalyze(){
  if(!lastBlob){alert('لا يوجد تسجيل صوتي لهذه القراءة. تأكدي من السماح باستخدام الميكروفون.');return;}
  const b=$('aiBtn');b.disabled=true;b.textContent='⏳ جارٍ التحليل…';
@@ -1261,7 +1292,7 @@ const etRows=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><
 const _ss=showSummary;
 window.showSummary=function(){
  _ss();
- const h=getHist();if(h[0]){h[0].et=R.et||{};h[0].dt=R.dt||{};h[0].behaviorReviewed=!!R.behaviorReviewed;saveHist(h);}
+ const h=getHist(),saved=h.find(r=>r.id===R.sessionId)||h[0];if(saved){saved.et=R.et||{};saved.dt=R.dt||{};saved.behaviorReviewed=!!R.behaviorReviewed;saved.includeAIReport=!!aiReportIncluded;saved.aiReport=aiReportIncluded&&aiReportSnapshot?JSON.parse(JSON.stringify(aiReportSnapshot)):null;saveHist(h);}
  let card=$('etCard');
  if(!card){$('skills').closest('.card').insertAdjacentHTML('afterend','<div class="card" id="etCard"></div>');card=$('etCard');}
   const b=readingBehaviorCounts(R);
@@ -1306,6 +1337,8 @@ function buildReport(sid,notes){
  const top=Object.entries(et).filter(([k])=>ETIPS[k]).sort((a,b)=>b[1]-a[1]).slice(0,2);
  const c=typeof getConsent=='function'?getConsent(sid):null;
  const logo=location.origin+'/001_Sanfour_Arabic_Logo_qHa2qU9s.jpg';
+ const aiEvidence=ss.filter(r=>r.includeAIReport&&r.aiReport&&typeof r.aiReport.transcript==='string');
+ const aiEvidenceHtml=aiEvidence.length?`<h2>تقارير التحليل بالذكاء الاصطناعي — أدلة المتابعة</h2>${aiEvidence.map(r=>{const x=r.aiReport,c=x.counts||{};return `<div class="box ai-evidence"><b>${esc(r.title||'جلسة قراءة')} · ${esc(r.date||'')}</b><p>أخطاء محتملة: ${ar(c.errors||0)} · تكرارات: ${ar(c.repetitions||0)} · توقفات طويلة: ${ar(c.longPauses||0)} · كلمات بطيئة: ${ar(c.slowWords||0)}</p><p style="font-weight:700;margin-bottom:4px">التفريغ الصوتي المقترح</p><p dir="auto" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0">${esc(x.transcript)}</p><p class="note">تفريغ ومؤشرات آلية للمراجعة؛ لا تُعد تقييمًا معتمدًا أو تشخيصًا.</p></div>`;}).join('')}`:'';
  const S=(l,v)=>`<div class="st"><b>${v}</b><span>${l}</span></div>`;
  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير ${esc(st.name)}</title><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"><style>
 @page{size:A4;margin:14mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -1318,6 +1351,7 @@ h2{font-size:17px;margin:14px 0 8px;color:#1FA6A0;border-right:5px solid #1FA6A0
 .st{background:#FFF8EC;border-radius:12px;padding:10px;text-align:center}.st b{display:block;font-size:22px}.st span{font-size:12px;color:#5b6675}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #eee;padding:6px;text-align:right}th{background:#FFF8EC}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}.box{border:1px solid #eee;border-radius:12px;padding:10px;break-inside:avoid}
+.ai-evidence{break-inside:auto;margin:8px 0}
 .note{color:#5b6675;font-size:12px}.warn{color:#FF7A59;font-weight:700}.lines div{border-bottom:1px solid #bbb;height:26px}
 .sig{display:flex;justify-content:space-between;margin-top:24px}
 </style></head><body>
@@ -1327,6 +1361,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 <div class="two"><div class="box"><h2>تطور سرعة القراءة</h2>${wc.length?chart(wc,Math.max(...wc,target||0,10)*1.2,'#1FA6A0',target):'<p class="note">لا توجد قراءات مدتها ١٥ ثانية أو أكثر.</p>'}<p class="note">الأقدم على اليمين، والأحدث على اليسار. الخط المتقطع = الهدف.</p></div><div class="box"><h2>تطور الفهم (٪)</h2>${chart(cp,110,'#FF7A59',80)}<p class="note">الخط المتقطع = ٨٠٪.</p></div></div>
 <div class="two"><div class="box"><h2>الفهم حسب المهارة</h2>${Object.keys(sk).length?`<table><tr><th>المهارة</th><th>الصحيح</th><th>النسبة</th></tr>${Object.entries(sk).map(([k,v])=>`<tr><td>${k}</td><td>${ar(v[0])} / ${ar(v[1])}</td><td>${ar(Math.round(v[0]/v[1]*100))}٪</td></tr>`).join('')}</table>`:'<p class="note">لا توجد بيانات.</p>'}</div>
 <div class="box"><h2>أنواع الأخطاء</h2>${Object.keys(et).length?`<table><tr><th>النوع</th><th>العدد</th></tr>${etRows(et)}</table>`:'<p class="note">لا توجد أخطاء مصنّفة.</p>'}${Object.keys(dt).length?`<h2>تكرار أو توقف أو بطء (للمتابعة فقط)</h2><table><tr><th>العلامة</th><th>العدد</th></tr>${etRows(dt)}</table><p class="note">رُصدت في ${ar(dsess)} جلسة.</p>`:''}${dsess>=3?'<p class="warn">⚠️ ظهرت علامات تكرار أو إطالة أو انحباس في ٣ جلسات أو أكثر؛ راجعوها مع الأخصائية المختصة.</p>':''}</div></div>
+${aiEvidenceHtml}
 <h2>التوصية</h2><div class="box"><p style="font-size:16px;margin:0">${recommend(ss)}</p>${top.length?'<p style="margin:8px 0 0"><b>أنشطة مقترحة:</b></p>'+top.map(([k])=>`<p style="margin:4px 0">• <b>${k}:</b> ${ETIPS[k]}</p>`).join(''):''}</div>
 <h2>آخر الجلسات</h2><table><tr><th>التاريخ</th><th>النص</th><th>المستوى</th><th>كلمة/دقيقة</th><th>الحالة</th><th>الدقة</th><th>الفهم</th></tr>${ss.slice(-10).reverse().map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.title)}</td><td>${r.grade?GN[r.grade]+' · '+ar(r.level):'—'}</td><td>${ar(r.wcpm)}</td><td>${r.benchmarkEligible===false?'تقديرية · قصيرة':'صالحة للمقارنة'}</td><td>${ar(r.acc)}٪</td><td>${ar(r.comp)}٪</td></tr>`).join('')}</table>
 <h2>ملاحظات الدكتورة</h2><div class="box">${notes?`<p style="font-size:15px;white-space:pre-wrap;margin:0">${esc(notes)}</p>`:'<div class="lines"><div></div><div></div><div></div></div>'}</div>
@@ -1346,7 +1381,7 @@ const _apc3=addParentCard;
 window.addParentCard=function(){
  _apc3();
  if(!profSid||$('pdfCard')||!getHist().some(r=>r.sid==profSid))return;
- $('prBody').insertAdjacentHTML('afterbegin',`<div class="card" id="pdfCard"><h2>🖨️ تقرير PDF للطالب</h2><p class="note">تقرير جاهز للطباعة أو الحفظ بصيغة PDF: الملخص، الرسوم البيانية، المهارات، أنواع الأخطاء، والتوصية.</p><textarea id="repNotes" rows="3" placeholder="ملاحظات الدكتورة (اختياري) — تظهر في التقرير"></textarea><div class="row" style="margin-top:8px"><button onclick="printReport()">🖨️ إنشاء التقرير</button></div></div>`);
+ $('prBody').insertAdjacentHTML('afterbegin',`<div class="card" id="pdfCard"><h2>🖨️ تقرير PDF للطالب</h2><p class="note">تقرير جاهز للطباعة أو الحفظ بصيغة PDF: الملخص، الرسوم البيانية، المهارات، أنواع الأخطاء، والتوصية. تقارير الذكاء الاصطناعي التي تختارين إضافتها من نافذة التحليل تظهر هنا كأدلة متابعة.</p><textarea id="repNotes" rows="3" placeholder="ملاحظات الدكتورة (اختياري) — تظهر في التقرير"></textarea><div class="row" style="margin-top:8px"><button onclick="printReport()">🖨️ إنشاء التقرير</button></div></div>`);
 };
 
 /* ========== Model reading audio ========== */
@@ -1503,17 +1538,46 @@ const HP_KEY='sfp_log';
 let hpD=null,hpP=null,hpW=[],hpT0=0,hpTick=null,hpAud=null,hpAT=null,hpQi=0;
 const hpLog=()=>{try{return Object.assign({stars:0,reads:0,best:{},days:[]},JSON.parse(localStorage.getItem(HP_KEY)||'{}'));}catch(e){return {stars:0,reads:0,best:{},days:[]};}};
 const hpSave=o=>localStorage.setItem(HP_KEY,JSON.stringify(o));
+function hpJourney(log){
+ const stars=Math.max(0,+log.stars||0),steps=[{goal:1,icon:'📖',label:'البداية'},{goal:5,icon:'🌿',label:'مستكشف'},{goal:12,icon:'🌈',label:'مغامر'},{goal:20,icon:'🏅',label:'نجم القراءة'}];
+ const current=steps.findIndex(s=>stars<s.goal),next=current<0?null:steps[current],progress=Math.min(100,Math.round(stars/20*100));
+ const stops=steps.map((s,i)=>`<div class="hp-trail-stop ${stars>=s.goal?'done':''} ${i===current?'current':''}"><span class="hp-stop-icon" aria-hidden="true">${s.icon}</span><small>${s.label}</small></div>`).join('');
+ return `<section class="hp-journey" aria-labelledby="hpJourneyTitle"><div class="hp-journey-head"><h2 id="hpJourneyTitle">🗺️ رحلة القراءة</h2><span class="hp-star-count">⭐ ${ar(stars)} نجمة</span></div><div class="hp-trail" role="img" aria-label="تقدم رحلة القراءة: ${ar(progress)} بالمئة"><svg viewBox="0 0 700 150" preserveAspectRatio="none" aria-hidden="true"><path class="hp-trail-base" pathLength="100" d="M48 87 C160 18 215 26 286 56 S410 133 474 91 S585 25 652 54"/><path class="hp-trail-progress" pathLength="100" stroke-dasharray="${progress} 100" d="M48 87 C160 18 215 26 286 56 S410 133 474 91 S585 25 652 54"/></svg>${stops}</div><p class="hp-journey-note">${next?`باقي ${ar(next.goal-stars)} نجمة للوصول إلى «${next.label}». اقرأ على راحتك!`:'أكملت رحلة النجوم! اختر قصة جديدة وابدأ مغامرة أخرى.'}</p></section>`;
+}
 (function(){const c=document.createElement('style');c.textContent=`
 #hp{position:fixed;inset:0;z-index:500;background:radial-gradient(circle at 8% 8%,#fff1c9 0 110px,transparent 112px),radial-gradient(circle at 94% 28%,#d9f4ee 0 130px,transparent 132px),linear-gradient(160deg,#fffaf0,#f3fbff 65%,#fff6f7);overflow:auto;padding:12px}
-#hp .wrap{max-width:820px;margin:0 auto}
-#hp .hp-hero{position:relative;overflow:hidden;background:linear-gradient(125deg,#baf0e5,#fff0b7 58%,#ffd5d8);border:3px solid #fff;border-radius:28px;padding:18px;box-shadow:0 10px 0 rgba(45,58,74,.08)}
-#hp .hp-hero:after{content:'✨　🌈　⭐';position:absolute;top:16px;left:16px;font-size:24px;transform:rotate(-7deg)}
-#hp .hp-mascot{font-size:52px;filter:drop-shadow(0 5px 0 rgba(45,58,74,.08));margin:0}
-#hp .hp-hero h2{font-size:30px;color:#254b67;margin:2px 0}
+#hp:before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:url('sanfour-adventure.svg') no-repeat right -170px bottom -135px / min(820px,82vw) auto;opacity:.12}
+#hp .wrap{position:relative;z-index:1;max-width:880px;margin:0 auto}
+#hp .hp-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(220px,.9fr);grid-template-areas:'copy art' 'stats stats';align-items:center;gap:4px 14px;background:linear-gradient(125deg,#baf0e5,#fff0b7 58%,#ffd5d8);border:3px solid #fff;border-radius:30px;padding:18px;box-shadow:0 10px 0 rgba(45,58,74,.08)}
+#hp .hp-hero-copy{grid-area:copy;position:relative;z-index:1}
+#hp .hp-hero-art{grid-area:art;align-self:stretch;min-height:170px;display:grid;place-items:center}
+#hp .hp-hero-art img{display:block;width:100%;height:100%;max-height:210px;object-fit:contain;filter:drop-shadow(0 7px 4px rgba(45,58,74,.08))}
+#hp .hp-hero h2{font-size:clamp(26px,4vw,36px);color:#254b67;margin:5px 0}
+#hp .hp-welcome-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.85);border-radius:999px;color:#176d68;font-weight:800}
+#hp .hp-hero-line{font-size:19px;margin:0;color:#435b6b}
 #hp .hp-stat-row{margin-top:14px}
+#hp .hp-hero .hp-stat-row{grid-area:stats}
 #hp .hp-stat-row .stat{border:2px solid #fff;background:#fffaf0;border-radius:18px}
 #hp .hp-stat-row .stat:nth-child(2){background:#f1e5ff}
 #hp .hp-stat-row .stat:nth-child(3){background:#e4f5ff}
+#hp .hp-journey{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff,#f8fffc);border:2px solid #d5eee6;border-radius:24px;padding:14px 18px;margin:12px 0;box-shadow:0 5px 0 rgba(91,160,139,.08)}
+#hp .hp-journey-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#hp .hp-journey-head h2{margin:0;color:#277d73;font-size:22px}
+#hp .hp-star-count{font-weight:800;background:#fff4cb;border-radius:999px;padding:5px 12px;color:#69510a}
+#hp .hp-trail{position:relative;height:130px;margin:4px 4px 0}
+#hp .hp-trail svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#hp .hp-trail-base{stroke:#dbe9df;stroke-width:11;stroke-linecap:round;stroke-dasharray:2 3}
+#hp .hp-trail-progress{stroke:#35b59e;stroke-width:11;stroke-linecap:round;transition:stroke-dasharray .45s ease}
+#hp .hp-trail-stop{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;transform:translate(-50%,-50%);min-width:76px;text-align:center}
+#hp .hp-trail-stop:nth-of-type(1){left:7%;top:58%}
+#hp .hp-trail-stop:nth-of-type(2){left:34%;top:32%}
+#hp .hp-trail-stop:nth-of-type(3){left:64%;top:67%}
+#hp .hp-trail-stop:nth-of-type(4){left:93%;top:38%}
+#hp .hp-stop-icon{display:grid;place-items:center;width:45px;height:45px;border:3px solid #fff;border-radius:50%;background:#eef1ef;box-shadow:0 2px 0 #d9e2dd;font-size:23px;filter:grayscale(.45);opacity:.68}
+#hp .hp-trail-stop.done .hp-stop-icon{background:#fff0af;box-shadow:0 3px 0 #edce5e;filter:none;opacity:1}
+#hp .hp-trail-stop.current .hp-stop-icon{outline:3px solid #71cdb6;outline-offset:3px;transform:scale(1.08);filter:none;opacity:1}
+#hp .hp-trail-stop small{font-weight:800;color:#526b70;background:rgba(255,255,255,.88);border-radius:999px;padding:1px 7px;white-space:nowrap}
+#hp .hp-journey-note{margin:0;color:#526b70;font-size:15px}
 #hp .hp-story-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
 #hp .hp-story-tile{display:flex;align-items:center;gap:13px;width:100%;min-height:102px;margin:0;padding:12px;background:linear-gradient(135deg,#fff,#fff7e4);color:var(--s);border:2px solid #f4d783;border-radius:22px;text-align:right;box-shadow:0 5px 0 #f0dfa8;transition:transform .18s,box-shadow .18s}
 #hp .hp-story-tile:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 8px 0 #f0dfa8}
@@ -1544,8 +1608,8 @@ const hpSave=o=>localStorage.setItem(HP_KEY,JSON.stringify(o));
 #hp .hp-quiz-progress span{display:block;height:100%;background:linear-gradient(90deg,#23b99f,#61c9e8,#a56de2);border-radius:99px;transition:width .25s}
 @keyframes hpPop{50%{transform:scale(1.06)}}
 #hp .hpTm{font-size:34px;font-weight:800;color:var(--c)}
-@media(max-width:600px){#hp .ptx{font-size:24px;padding:14px}#hp .hp-hero h2{font-size:25px}#hp .hp-story-copy strong{font-size:18px}}
-@media(prefers-reduced-motion:reduce){#hp .hp-story-tile,#hp .hp-quiz-progress span,#hp .hp-feedback.good,#hp .opt{transition:none;animation:none}}
+@media(max-width:600px){#hp .ptx{font-size:24px;padding:14px}#hp .hp-hero{grid-template-columns:1fr;grid-template-areas:'art' 'copy' 'stats';text-align:center;padding:12px}#hp .hp-hero-art{min-height:125px;max-height:145px}#hp .hp-hero-art img{max-height:150px}#hp .hp-hero-line{font-size:17px}#hp .hp-story-copy strong{font-size:18px}#hp .hp-journey{padding:12px 8px}#hp .hp-trail{height:116px;margin:5px 0 0}#hp .hp-stop-icon{width:38px;height:38px;font-size:20px}#hp .hp-trail-stop{min-width:66px}#hp .hp-trail-stop small{font-size:11px;padding:1px 5px}}
+@media(prefers-reduced-motion:reduce){#hp .hp-story-tile,#hp .hp-quiz-progress span,#hp .hp-feedback.good,#hp .opt,#hp .hp-trail-progress{transition:none;animation:none}}
 `;document.head.appendChild(c);})();
 function hpStopAud(){if(hpAud){hpAud.pause();hpAud=null;}clearInterval(hpAT);document.querySelectorAll('#hpTx span.on').forEach(e=>e.classList.remove('on'));const b=$('hpListen');if(b)b.textContent='🔊 استمع لسنفور';}
 function hpOpen(d){hpD=d;document.body.insertAdjacentHTML('beforeend','<div id="hp"><div class="wrap" id="hpBody"></div></div>');hpHome();}
@@ -1553,7 +1617,8 @@ function hpHead(){return `<div class="row" style="justify-content:space-between;
 function hpHome(){
  hpStopAud();clearInterval(hpTick);
  const lg=hpLog(),list=PASSAGES.filter(p=>p.grade==hpD.g&&p.level<=hpD.l).sort((a,b)=>b.level-a.level);
- $('hpBody').innerHTML=hpHead()+`<div class="hp-hero" style="text-align:center"><p class="hp-mascot" aria-hidden="true">🦘📚</p><h2>مرحبًا يا ${esc(hpD.n)}!</h2><p style="font-size:20px;margin:0">هيا نتدرّب على القراءة مع سنفور</p><div class="stats hp-stat-row">${stat('نجومك ⭐',ar(lg.stars))+stat('أيام التدريب 🔥',ar(lg.days.length))+stat('مرات القراءة 📖',ar(lg.reads))}</div></div>
+ $('hpBody').innerHTML=hpHead()+`<div class="hp-hero"><div class="hp-hero-copy"><span class="hp-welcome-chip">✨ مغامرة سنفور</span><h2>مرحبًا يا ${esc(hpD.n)}!</h2><p class="hp-hero-line">كل قصة تقرؤها تفتح لك طريقًا جديدًا 🌟</p></div><div class="hp-hero-art"><img src="sanfour-adventure.svg" alt="" aria-hidden="true"></div><div class="stats hp-stat-row">${stat('نجومك ⭐',ar(lg.stars))+stat('أيام التدريب 🔥',ar(lg.days.length))+stat('مرات القراءة 📖',ar(lg.reads))}</div></div>
+${hpJourney(lg)}
 <div class="card"><h2>اختر قصة مغامرتك اليوم ✨</h2>${list.length?'<div class="hp-story-list">'+list.map(p=>`<button class="hp-story-tile" onclick="hpRead('${p.id}')"><span class="hp-book-art" aria-hidden="true">📖</span><span class="hp-story-copy"><strong>${esc(p.title)}</strong><span class="hp-story-meta">الصف ${GN[p.grade]} · المستوى ${ar(p.level)} · ${LN[p.level]}${lg.best[p.id]?` · أفضل وقت ${ar(lg.best[p.id])} ث`:''}</span></span><span class="hp-story-star" aria-hidden="true">${p.level==hpD.l?'⭐':'🌱'}</span></button>`).join('')+'</div>':'<p class="note">لا توجد قصص لهذا المستوى بعد.</p>'}</div>
 <div class="card hp-parent-note"><h2>👪 لولي الأمر</h2><p>اجلسوا بجانب طفلكم ١٠ دقائق يوميًّا: يستمع أولًا لسنفور، ثم يقرأ بصوت مرتفع، ثم يعيد القراءة. امدحوا الجهد قبل السرعة.</p><p class="note">لا يُسجَّل صوت الطفل، ولا تُرسل نتائج التدريب إلى العيادة. التقدّم محفوظ على هذا الجهاز فقط.</p></div>`;
  window.scrollTo(0,0);$('hp').scrollTop=0;

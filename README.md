@@ -44,7 +44,7 @@ An Arabic, right-to-left web app that helps doctors, reading specialists and tea
 - **Parent weekly report:** a preview-first, revocable link (WhatsApp / copy) containing only a summary snapshot; expires after 7 days
 
 ### Child experience
-- Colorful home-practice story cards, a star-and-progress welcome panel, a highlighted reading page, and encouraging answer feedback
+- Colorful home-practice story cards, a star-and-progress welcome panel, an illustrated Sanfour adventure backdrop, a reading journey with gentle milestones, a highlighted reading page, and encouraging answer feedback
 - **Download a passage as an illustrated PNG:** creates a printable, right-to-left story page with Sanfour branding and original book/star drawings; no external image service is used
 
 ### Security & admin
@@ -67,6 +67,7 @@ An Arabic, right-to-left web app that helps doctors, reading specialists and tea
 | `api/cloud.js` | Clinic sync and membership API; filters local PIN records on both read and write |
 | `C8qBMDOA.md` | Product blueprint (Arabic) |
 | `1_6.md` | Source text of the leveled passages |
+| `sanfour-adventure.svg` | Original illustrated children’s reading scene for home practice |
 | `*design-pack*.pdf`, `*.jpg` | UI designs, logo and the Sanfour mascot |
 | `.nojekyll` | Disables Jekyll on GitHub Pages |
 
@@ -82,7 +83,7 @@ Student and session data live in browser **localStorage**, per device and per do
 |---|---|
 | `sanfour_users` | Local convenience accounts `{u, pin, role}`; never included in clinic sync or backups |
 | `sanfour_students` | Students `{id, name, consent}` |
-| `sanfour_h` | Session history `{sid, ts, date, title, grade, level, wcpm, acc, comp, skills, et, dt}`; `et` stores reading errors and `dt` stores observational pause/disfluency/word-time markers |
+| `sanfour_h` | Session history `{sid, ts, date, title, grade, level, wcpm, acc, comp, skills, et, dt}`; `et` stores reading errors and `dt` stores observational pause/disfluency/word-time markers. AI transcripts are saved only when a specialist opts to include them in the doctor PDF report. |
 | `sanfour_custom` | Doctor-authored passages |
 | `sanfour_rubrics` | Per-grade specialist rubric versions and score descriptions |
 | `sanfour_assessments` | Specialist-reviewed skill scores, student responses, AI feedback when used, and the rubric snapshot used |
