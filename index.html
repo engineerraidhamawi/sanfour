@@ -1535,8 +1535,8 @@ document.addEventListener('keydown',e=>{
 
 /* ========== Home practice mode (child) ========== */
 const HP_KEY='sfp_log';
-let hpD=null,hpP=null,hpW=[],hpT0=0,hpTick=null,hpAud=null,hpAT=null,hpQi=0,hpStage=1,hpHelpIndex=-1,hpHelpTrigger=null,hpHelpRequest=0;
-const hpLog=()=>{try{return Object.assign({stars:0,reads:0,best:{},days:[]},JSON.parse(localStorage.getItem(HP_KEY)||'{}'));}catch(e){return {stars:0,reads:0,best:{},days:[]};}};
+let hpD=null,hpP=null,hpW=[],hpAud=null,hpAT=null,hpQi=0,hpStage=1,hpHelpIndex=-1,hpHelpTrigger=null,hpHelpRequest=0,hpTriedHelp=false;
+const hpLog=()=>{try{return Object.assign({stars:0,reads:0,days:[]},JSON.parse(localStorage.getItem(HP_KEY)||'{}'));}catch(e){return {stars:0,reads:0,days:[]};}};
 const hpSave=o=>localStorage.setItem(HP_KEY,JSON.stringify(o));
 function hpJourney(log){
  const stars=Math.max(0,+log.stars||0),steps=[{goal:1,icon:'📖',label:'البداية'},{goal:5,icon:'🌿',label:'مستكشف'},{goal:12,icon:'🌈',label:'مغامر'},{goal:20,icon:'🏅',label:'نجم القراءة'}];
@@ -1626,7 +1626,6 @@ function hpJourney(log){
 #hp .hp-quiz-progress{height:12px;background:#dfeef1;border-radius:99px;overflow:hidden;margin:10px 0}
 #hp .hp-quiz-progress span{display:block;height:100%;background:linear-gradient(90deg,#23b99f,#61c9e8,#a56de2);border-radius:99px;transition:width .25s}
 @keyframes hpPop{50%{transform:scale(1.06)}}
-#hp .hpTm{font-size:34px;font-weight:800;color:var(--c)}
 @media(max-width:600px){#hp .ptx{font-size:24px;padding:14px}#hp .hp-hero{grid-template-columns:1fr;grid-template-areas:'art' 'copy' 'stats';text-align:center;padding:12px}#hp .hp-hero-art{min-height:125px;max-height:145px}#hp .hp-hero-art img{max-height:150px}#hp .hp-hero-line{font-size:17px}#hp .hp-story-copy strong{font-size:18px}#hp .hp-journey{padding:12px 8px}#hp .hp-trail{height:116px;margin:5px 0 0}#hp .hp-stop-icon{width:38px;height:38px;font-size:20px}#hp .hp-trail-stop{min-width:66px}#hp .hp-trail-stop small{font-size:11px;padding:1px 5px}}
 @media(prefers-reduced-motion:reduce){#hp .hp-story-tile,#hp .hp-quiz-progress span,#hp .hp-feedback.good,#hp .opt,#hp .hp-trail-progress{transition:none;animation:none}}
 `;document.head.appendChild(c);})();
@@ -1634,20 +1633,20 @@ function hpStopAud(){if(hpAud){hpAud.pause();hpAud=null;}if(window.speechSynthes
 function hpOpen(d){hpD=d;document.body.insertAdjacentHTML('beforeend','<div id="hp"><div class="wrap" id="hpBody"></div></div>');hpHome();}
 function hpHead(){return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="row"><img src="001_Sanfour_Arabic_Logo_qHa2qU9s.jpg" onerror="this.style.display='none'" style="width:44px;height:44px;border-radius:50%;border:2px solid var(--s)"><b style="font-size:24px">سنفو<span style="color:var(--y)">ر</span></b></div></div>`;}
 function hpHome(){
- hpHelpRequest++;hpHelpIndex=-1;hpHelpTrigger=null;hpStopAud();clearInterval(hpTick);
+ hpHelpRequest++;hpHelpIndex=-1;hpHelpTrigger=null;hpStopAud();
  const lg=hpLog(),list=PASSAGES.filter(p=>p.grade==hpD.g&&p.level<=hpD.l).sort((a,b)=>b.level-a.level);
  $('hpBody').innerHTML=hpHead()+`<div class="hp-hero"><div class="hp-hero-copy"><span class="hp-welcome-chip">✨ مغامرة سنفور</span><h2>مرحبًا يا ${esc(hpD.n)}!</h2><p class="hp-hero-line">كل قصة تقرؤها تفتح لك طريقًا جديدًا 🌟</p></div><div class="hp-hero-art"><img src="sanfour-adventure.svg" alt="" aria-hidden="true"></div><div class="stats hp-stat-row">${stat('نجومك ⭐',ar(lg.stars))+stat('أيام التدريب 🔥',ar(lg.days.length))+stat('مرات القراءة 📖',ar(lg.reads))}</div></div>
 ${hpJourney(lg)}
-<div class="card"><h2>اختر قصة مغامرتك اليوم ✨</h2>${list.length?'<div class="hp-story-list">'+list.map(p=>`<button class="hp-story-tile" onclick="hpRead('${p.id}')"><span class="hp-book-art" aria-hidden="true">📖</span><span class="hp-story-copy"><strong>${esc(p.title)}</strong><span class="hp-story-meta">الصف ${GN[p.grade]} · المستوى ${ar(p.level)} · ${LN[p.level]}${lg.best[p.id]?` · أفضل وقت ${ar(lg.best[p.id])} ث`:''}</span></span><span class="hp-story-star" aria-hidden="true">${p.level==hpD.l?'⭐':'🌱'}</span></button>`).join('')+'</div>':'<p class="note">لا توجد قصص لهذا المستوى بعد.</p>'}</div>
+<div class="card"><h2>اختر قصة مغامرتك اليوم ✨</h2>${list.length?'<div class="hp-story-list">'+list.map(p=>`<button class="hp-story-tile" onclick="hpRead('${p.id}')"><span class="hp-book-art" aria-hidden="true">📖</span><span class="hp-story-copy"><strong>${esc(p.title)}</strong><span class="hp-story-meta">الصف ${GN[p.grade]} · المستوى ${ar(p.level)} · ${LN[p.level]}</span></span><span class="hp-story-star" aria-hidden="true">${p.level==hpD.l?'⭐':'🌱'}</span></button>`).join('')+'</div>':'<p class="note">لا توجد قصص لهذا المستوى بعد.</p>'}</div>
 <div class="card hp-parent-note"><h2>👪 لولي الأمر</h2><p>اجلسوا بجانب طفلكم ١٠ دقائق يوميًّا: يستمع أولًا لسنفور، ثم يقرأ بصوت مرتفع، ثم يعيد القراءة. امدحوا الجهد قبل السرعة.</p><p class="note">لا يُسجَّل صوت الطفل، ولا تُرسل نتائج التدريب إلى العيادة. التقدّم محفوظ على هذا الجهاز فقط.</p></div>`;
  window.scrollTo(0,0);$('hp').scrollTop=0;
 }
 function hpRead(id){
- hpHelpRequest++;hpHelpIndex=-1;hpHelpTrigger=null;hpStopAud();clearInterval(hpTick);
+ hpHelpRequest++;hpHelpIndex=-1;hpHelpTrigger=null;hpStopAud();
  hpP=PASSAGES.find(p=>p.id==id);if(!hpP)return;
- hpW=hpP.text.trim().split(/\s+/);hpStage=1;
+ hpW=hpP.text.trim().split(/\s+/);hpStage=1;hpTriedHelp=false;
  $('hpBody').innerHTML=hpHead()+`<div class="hp-story-toolbar"><button class="alt small" onclick="hpHome()">🏠 القصص</button><button class="hp-download" onclick="downloadPassageImage(hpP)">🖼️ تنزيل القصة كصورة</button></div>
-<div class="card"><div class="row" style="justify-content:space-between"><div><span class="story-chip">📚 مغامرة سنفور</span><h2 style="margin:6px 0 0">${esc(hpP.title)}</h2></div><span class="hpTm" id="hpTm">${ar(0)}</span></div><p class="note">💡 نتدرّب معًا على ثلاث خطوات: استمع، اقرأ مع سنفور، ثم اقرأ وحدك. اضغط على كلمة إذا احتجت مساعدة، واستخدم الأسهم للتنقل بين الكلمات.</p><ol class="hp-reading-steps" id="hpReadingSteps" aria-label="خطوات القراءة"></ol><p class="hp-stage-hint" id="hpStageHint" aria-live="polite"></p><div class="ptx" id="hpTx">${hpW.map((w,i)=>`<span role="button" tabindex="${i===0?0:-1}" aria-label="مساعدة في كلمة ${esc(w)}" aria-expanded="false" aria-controls="hpWordHelp" onclick="hpWordHelp(${i},this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hpWordHelp(${i},this)}else if(event.key==='ArrowRight'){event.preventDefault();hpFocusWord(${i-1})}else if(event.key==='ArrowLeft'){event.preventDefault();hpFocusWord(${i+1})}else if(event.key==='Escape'){hpCloseWordHelp()}">${esc(w)}</span>`).join(' ')}</div><div class="hp-word-help hidden" id="hpWordHelp" aria-labelledby="hpWordHelpTitle"><div class="hp-word-help-head"><h3 class="hp-word-help-title" id="hpWordHelpTitle">مساعدة سنفور للكلمة</h3><button class="alt small" type="button" onclick="hpCloseWordHelp()">إغلاق</button></div><p class="hp-word-help-word" id="hpHelpWord"></p><p class="note" style="text-align:center;margin:4px 0">اقرأ الحروف واحدًا واحدًا مع حركاتها:</p><div class="hp-letter-row" id="hpLetterRow" aria-label="حروف الكلمة"></div><div class="row" style="justify-content:center"><button type="button" class="yellow" onclick="hpSpeakWord()">🔊 اسمع الكلمة ببطء</button></div><p class="hp-word-speech-hint" id="hpWordSpeechHint" role="status" aria-live="polite"></p></div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><div><span class="story-chip">📚 مغامرة سنفور</span><h2 style="margin:6px 0 0">${esc(hpP.title)}</h2></div></div><p class="note">💡 نتدرّب معًا على ثلاث خطوات: استمع، اقرأ مع سنفور، ثم اقرأ وحدك. اضغط على كلمة إذا احتجت مساعدة، واستخدم الأسهم للتنقل بين الكلمات.</p><ol class="hp-reading-steps" id="hpReadingSteps" aria-label="خطوات القراءة"></ol><p class="hp-stage-hint" id="hpStageHint" aria-live="polite"></p><div class="ptx" id="hpTx">${hpW.map((w,i)=>`<span role="button" tabindex="${i===0?0:-1}" aria-label="مساعدة في كلمة ${esc(w)}" aria-expanded="false" aria-controls="hpWordHelp" onclick="hpWordHelp(${i},this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hpWordHelp(${i},this)}else if(event.key==='ArrowRight'){event.preventDefault();hpFocusWord(${i-1})}else if(event.key==='ArrowLeft'){event.preventDefault();hpFocusWord(${i+1})}else if(event.key==='Escape'){hpCloseWordHelp()}">${esc(w)}</span>`).join(' ')}</div><div class="hp-word-help hidden" id="hpWordHelp" aria-labelledby="hpWordHelpTitle"><div class="hp-word-help-head"><h3 class="hp-word-help-title" id="hpWordHelpTitle">مساعدة سنفور للكلمة</h3><button class="alt small" type="button" onclick="hpCloseWordHelp()">إغلاق</button></div><p class="hp-word-help-word" id="hpHelpWord"></p><p class="note" style="text-align:center;margin:4px 0">اقرأ الحروف واحدًا واحدًا مع حركاتها:</p><div class="hp-letter-row" id="hpLetterRow" aria-label="حروف الكلمة"></div><div class="row" style="justify-content:center"><button type="button" class="yellow" onclick="hpSpeakWord()">🔊 اسمع الكلمة ببطء</button></div><p class="hp-word-speech-hint" id="hpWordSpeechHint" role="status" aria-live="polite"></p></div></div>
 <div class="row" id="hpCtl"><button class="yellow" id="hpListen" onclick="hpListen()">🔊 استمع لسنفور</button><button class="hp-skip-step hidden" id="hpSkip" onclick="hpSkipStep()">تجاوز الصوت</button><button class="hidden" id="hpGo" onclick="hpStart()">▶️ ابدأ القراءة وحدك</button><button class="coral hidden" id="hpStop" onclick="hpStop()">⏹ انتهيت!</button></div><div id="hpRes"></div>`;
  hpSetStage(1);
  $('hp').scrollTop=0;
@@ -1660,7 +1659,7 @@ function hpSetStage(stage){
 }
 function hpFocusWord(index,updateOpenHelp=true){const words=document.querySelectorAll('#hpTx span[role="button"]');if(!words.length)return;const next=(index+words.length)%words.length;words.forEach((word,i)=>word.tabIndex=i===next?0:-1);words[next].focus();const panel=$('hpWordHelp');if(updateOpenHelp&&panel&&!panel.classList.contains('hidden'))hpWordHelp(next,words[next]);}
 function hpWordHelp(index,trigger){
- hpStopAud();hpHelpRequest++;hpHelpIndex=index;hpHelpTrigger=trigger;
+ hpStopAud();hpHelpRequest++;hpHelpIndex=index;hpHelpTrigger=trigger;hpTriedHelp=true;
  document.querySelectorAll('#hpTx span[role="button"]').forEach((el,i)=>{const selected=i===index;el.classList.toggle('word-help-selected',selected);el.setAttribute('aria-expanded',selected?'true':'false');});hpFocusWord(index,false);
  const word=hpW[index]||'';if(!word)return;$('hpHelpWord').textContent=word;
  const marks=/[\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF]/,letters=[];
@@ -1696,17 +1695,15 @@ function hpListen(){
  hpAud.play().then(()=>{$('hpListen').textContent='⏹ إيقاف';hpAT=setInterval(()=>{if(!hpAud||!hpAud.duration)return;const f=hpAud.currentTime/hpAud.duration;let i=cum.findIndex(c=>c>=f);if(i<0)i=hpW.length-1;document.querySelectorAll('#hpTx span').forEach((e,k)=>e.classList.toggle('on',k==i));},120);}).catch(()=>{hpStopAud();const hint=$('hpStageHint'),skip=$('hpSkip');if(hint){hint.classList.add('error');hint.textContent='تعذّر تشغيل الصوت الآن. يمكنك المحاولة مرة أخرى أو تخطي هذه الخطوة.';}if(skip){skip.textContent=playedStage===1?'تجاوز الاستماع':'تجاوز القراءة مع سنفور';skip.classList.remove('hidden');}});
 }
 function hpStart(){
- hpStopAud();hpT0=Date.now();
+ hpStopAud();
  $('hpGo').classList.add('hidden');$('hpListen').classList.add('hidden');$('hpStop').classList.remove('hidden');$('hpRes').innerHTML='';$('hpStop').focus();
- hpTick=setInterval(()=>{const s=Math.floor((Date.now()-hpT0)/1000);$('hpTm').textContent=ar(s);if(s>=600)hpStop();},250);
 }
 function hpStop(){
- clearInterval(hpTick);
- const secs=Math.max(1,Math.round((Date.now()-hpT0)/1000)),lg=hpLog(),prev=lg.best[hpP.id],today=new Date().toISOString().slice(0,10);
- lg.reads++;lg.stars++;if(!prev||secs<prev)lg.best[hpP.id]=secs;if(!lg.days.includes(today))lg.days.push(today);hpSave(lg);
- const msg=prev?(secs<prev?`🚀 أسرع من أفضل مرة بـ ${ar(prev-secs)} ثانية!`:'💪 كل قراءة تجعلك أقوى. جرّب مرة أخرى!'):'🌟 هذه أول مرة تقرأ هذه القصة!';
+ const lg=hpLog(),today=new Date().toISOString().slice(0,10);
+ lg.reads++;lg.stars++;if(!lg.days.includes(today))lg.days.push(today);hpSave(lg);
+ const msg=hpTriedHelp?'طلب المساعدة عند كلمة صعبة تصرّف ذكي؛ أحسنت لأنك واصلت القراءة!':'المحاولة نفسها إنجاز؛ كل قراءة تساعدك على التقدّم!';
  $('hpCtl').classList.add('hidden');
- $('hpRes').innerHTML=`<div class="card" style="text-align:center"><p style="font-size:56px;margin:0">👏</p><h2 style="font-size:28px">أحسنت يا ${esc(hpD.n)}!</h2><p style="font-size:22px;margin:0">قرأت القصة في ${ar(secs)} ثانية</p><p style="font-size:20px">${msg}</p><p style="font-size:20px;font-weight:700">+⭐ نجمة جديدة</p></div><div class="row"><button onclick="hpRead('${hpP.id}')">🔁 اقرأ مرة أخرى</button>${(hpP.questions||[]).length?'<button class="yellow" onclick="hpQ(0)">❓ أسئلة القصة</button>':''}<button class="alt" onclick="hpHome()">🏠 قصص أخرى</button></div>`;
+ $('hpRes').innerHTML=`<div class="card" style="text-align:center"><p style="font-size:56px;margin:0">👏</p><h2 style="font-size:28px">أحسنت يا ${esc(hpD.n)}! أكملت القصة.</h2><p style="font-size:20px">${msg}</p><p style="font-size:20px;font-weight:700">+⭐ نجمة على محاولتك</p></div><div class="row"><button onclick="hpRead('${hpP.id}')">🔁 اقرأ مرة أخرى</button>${(hpP.questions||[]).length?'<button class="yellow" onclick="hpQ(0)">❓ أسئلة القصة</button>':''}<button class="alt" onclick="hpHome()">🏠 قصص أخرى</button></div>`;
  $('hpRes').scrollIntoView({behavior:'smooth'});$('hpRes').querySelector('button')?.focus();
 }
 function hpQ(i){

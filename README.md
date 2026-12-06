@@ -44,7 +44,7 @@ An Arabic, right-to-left web app that helps doctors, reading specialists and tea
 - **Parent weekly report:** a preview-first, revocable link (WhatsApp / copy) containing only a summary snapshot; expires after 7 days
 
 ### Child experience
-- Colorful home-practice story cards, a star-and-progress welcome panel, an illustrated Sanfour adventure backdrop, a reading journey with gentle milestones, and a three-step reading flow: listen to a model, read along with word highlighting, then read independently. Children can tap a word to review its letters and diacritics or request slow pronunciation from an available Arabic device voice.
+- Colorful home-practice story cards, a star-and-progress welcome panel, an illustrated Sanfour adventure backdrop, a reading journey with gentle milestones, and a three-step reading flow: listen to a model, read along with word highlighting, then read independently. Children can tap a word to review its letters and diacritics or request slow pronunciation from an available Arabic device voice. Home practice celebrates finishing and asking for help without showing speed comparisons.
 - **Download a passage as an illustrated PNG:** creates a printable, right-to-left story page with Sanfour branding and original book/star drawings; no external image service is used
 
 ### Security & admin
