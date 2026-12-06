@@ -82,6 +82,18 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 .story-doodles{margin:0 0 4px;color:#e3a83b;font-size:15px;letter-spacing:3px}
 @media(max-width:600px){.home-adventure{border-radius:16px}.home-adventure-copy{top:52%;left:43%;width:45%;padding:6px;border-radius:12px}.home-adventure-copy h2{font-size:clamp(12px,3.8vw,17px)}.home-adventure-copy p{font-size:clamp(11px,2.8vw,13px)}#read .reading-heading>div:first-child{width:100%}}
 #read .passage-photo{max-height:min(38vh,360px);flex:none}
+#read .passage-readalong{min-height:0;flex:1}
+#read .passage-readalong.has-image{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+#read .passage-readalong .passage-photo{width:100%;max-height:min(58vh,560px);margin:0;object-fit:contain;background:#fff}
+#read .passage-readalong #ptext{width:100%;max-height:min(58vh,560px);min-height:220px;margin:0}
+#read .readalong-switch{display:none}
+#read .readalong-note{margin:8px 0 0}
+#read .word-timeline{margin:10px 0 2px;padding:12px 14px;background:#f0f9ff;border:1px solid #cce4f1;border-radius:16px}
+#read .word-timeline label{margin:0 0 4px;font-size:16px}
+#read .word-timeline input[type=range]{width:100%;max-width:none;padding:0;accent-color:var(--t);direction:ltr}
+#read .word-timeline-status{min-width:180px;flex:1;margin:0;text-align:center;font-weight:700;color:#24556b}
+.w.read-along-active{position:relative;background:#b9f1d0!important;color:#174e3c!important;outline:3px solid #42a978;box-shadow:0 0 0 5px rgba(66,169,120,.16);z-index:1}
+@media(max-width:700px){#read .passage-readalong.has-image{grid-template-columns:1fr}#read .passage-readalong .passage-photo{max-height:34vh}#read .passage-readalong #ptext{max-height:34vh;min-height:160px}#read .readalong-switch{display:flex;gap:8px;margin:8px 0}#read .readalong-switch button{flex:1}#read .passage-readalong.show-image #ptext{display:none!important}#read .passage-readalong.show-text .passage-photo{display:none!important}}
 #read .story-doodles{color:#e79f21;font-size:19px;letter-spacing:8px;margin:0 0 4px}
 #aiOut{margin:8px 0}
 .ai-report-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 18px;background:linear-gradient(135deg,#fff,#edf8ff);border:2px solid #b9dbe9;border-radius:18px;color:var(--s);text-align:right}
@@ -224,9 +236,11 @@ td,th{padding:8px;border-bottom:1px solid #eee;text-align:right}
  <div class="card">
   <div class="reading-heading"><div><p class="story-doodles" aria-hidden="true">✦　☁　✦　⭐</p><span class="story-chip">📖 قصة اليوم</span><h2 id="ptitle"></h2></div><div class="row"><button class="image-download small" onclick="downloadPassageImage(P)">🖼️ تنزيل القصة كصورة</button><div class="timer" id="timer">٠</div></div></div>
   <p class="note" id="rnote"></p>
-  <img id="pimage" class="passage-photo hidden" alt="صورة صفحة القراءة">
-  <button id="ptextToggle" type="button" class="alt small hidden" onclick="togglePassageText()">عرض الكلمات اللازمة للتقييم</button>
-  <div class="passage" id="ptext"></div>
+  <div id="readalongSwitch" class="readalong-switch hidden" role="group" aria-label="اختيار عرض القراءة"><button id="readalongImageBtn" type="button" class="alt" aria-pressed="true" onclick="setReadAlongView('image')">🖼️ الصورة</button><button id="readalongTextBtn" type="button" class="alt" aria-pressed="false" onclick="setReadAlongView('text')">📖 الكلمات</button></div>
+  <div id="passageReadalong" class="passage-readalong"><img id="pimage" class="passage-photo hidden" alt="صورة صفحة القراءة"><div class="passage" id="ptext"></div></div>
+  <p id="readalongNote" class="note readalong-note hidden">بعد التحليل، شغّلي التسجيل لمراجعة توقيت الكلمات المظللة. راجعي اقتراحات الذكاء الاصطناعي يدويًا.</p>
+  <audio id="readAlongAudio" controls class="hidden" style="width:100%;margin-top:8px"></audio>
+  <div id="wordTimeline" class="word-timeline hidden"><label for="wordTimelineSlider">انتقلي إلى كلمة في التسجيل</label><input id="wordTimelineSlider" type="range" min="0" max="0" step="1" value="0" aria-describedby="wordTimelineStatus" oninput="seekReadAlongWord(this.value)"><div class="row" style="justify-content:space-between"><button type="button" class="alt small" onclick="moveReadAlongWord(-1)">⏮️ الكلمة السابقة</button><p id="wordTimelineStatus" class="word-timeline-status" role="status" aria-live="polite"></p><button type="button" class="alt small" onclick="moveReadAlongWord(1)">الكلمة التالية ⏭️</button></div></div>
   <div id="aiOut" class="note"></div>
   <label id="behaviorReviewWrap" class="note hidden" style="display:flex;align-items:flex-start;gap:8px;margin:12px 0"><input id="behaviorReviewed" type="checkbox" style="width:auto;margin-top:5px"> راجعت الكلمات وسجّلت الكلمات المحذوفة وعلامات التكرار والتوقف والبطء إن وُجدت.</label>
  </div>
@@ -329,7 +343,7 @@ const studentName=id=>(getStudents().find(x=>x.id==id)||{}).name||'—';
 let grade=2,level=2,P=null,words=[],errs=new Set(),lastIdx=-1,mode='err',phase='idle',t0=0,elapsed=0,tick=null,rec=null,chunks=[],audioURL=null,qi=0,answers=[],R={},dq=[],dImageData='';
 let curSid=localStorage.getItem('sanfour_cur')||'',profSid='';
 let timed=localStorage.getItem('sanfour_timed')==='1';
-let lastBlob=null,aiPause=new Set(),aiRep=new Set(),aiSlow=new Set(),aiTranscript='',aiReportSnapshot=null,aiReportIncluded=false;
+let lastBlob=null,aiPause=new Set(),aiRep=new Set(),aiSlow=new Set(),aiTranscript='',aiReportSnapshot=null,aiReportIncluded=false,aiWordTimes=[],aiTimelineWords=[],aiActiveWord=-1;
 const SECTIONS=['home','students','profile','assessment','doctor','rubricSettings','read','result','quiz','done','summary','history','admin','parent'];
 function show(id){SECTIONS.forEach(s=>$(s).classList.toggle('hidden',s!==id));if(id=='profile')addParentCard();window.scrollTo(0,0)}
 function goHome(){renderHome();show('home');}
@@ -691,16 +705,51 @@ function openPassage(id){
  R={};
  P=allPassages().find(p=>p.id==id);
  words=P.text.trim().split(/\s+/);errs=new Set();lastIdx=-1;mode='err';phase='idle';elapsed=0;audioURL=null;
- lastBlob=null;aiPause=new Set();aiRep=new Set();aiSlow=new Set();aiTranscript='';aiReportSnapshot=null;aiReportIncluded=false;$('aiOut').innerHTML='';$('behaviorReviewed').checked=false;$('behaviorReviewWrap').classList.add('hidden');
+ lastBlob=null;aiPause=new Set();aiRep=new Set();aiSlow=new Set();aiTranscript='';aiReportSnapshot=null;aiReportIncluded=false;aiWordTimes=[];aiTimelineWords=[];aiActiveWord=-1;$('aiOut').innerHTML='';$('behaviorReviewed').checked=false;$('behaviorReviewWrap').classList.add('hidden');$('readalongNote').classList.add('hidden');$('readAlongAudio').classList.add('hidden');$('readAlongAudio').removeAttribute('src');$('wordTimeline').classList.add('hidden');$('audio').classList.add('hidden');$('audio').removeAttribute('src');
  $('ptitle').textContent=P.title;
- const image=validPassageImage(P.image);if(image){$('pimage').src=image;$('pimage').classList.remove('hidden');$('ptextToggle').classList.remove('hidden');$('ptextToggle').textContent='عرض الكلمات اللازمة للتقييم';$('ptext').classList.add('hidden');}else{$('pimage').removeAttribute('src');$('pimage').classList.add('hidden');$('ptextToggle').classList.add('hidden');$('ptext').classList.remove('hidden');}
+  const image=validPassageImage(P.image);if(image){$('pimage').src=image;$('pimage').classList.remove('hidden');$('passageReadalong').classList.add('has-image');$('readalongSwitch').classList.remove('hidden');setReadAlongView('image');}else{$('pimage').removeAttribute('src');$('pimage').classList.add('hidden');$('passageReadalong').classList.remove('has-image','show-image','show-text');$('readalongSwitch').classList.add('hidden');}
  $('rnote').textContent='الطالب: '+studentName(curSid)+' — اضغط «ابدأ القراءة» واطلب منه أن يقرأ بصوت مرتفع.';
  $('startBtn').classList.remove('hidden');$('modeT').classList.remove('hidden');$('stopBtn').classList.add('hidden');$('sbtns').classList.add('hidden');$('modeBtn').classList.remove('sel');
  modeLabel();renderWords();show('read');
 }
-function togglePassageText(){const hidden=$('ptext').classList.toggle('hidden');$('ptextToggle').textContent=hidden?'عرض الكلمات اللازمة للتقييم':'إخفاء كلمات التقييم';}
 function renderWords(){
- $('ptext').innerHTML=words.map((w,i)=>`<span class="w ${errs.has(i)?'err':''} ${phase=='score'&&i==lastIdx?'last':''} ${phase=='score'&&i>lastIdx?'after':''} ${aiPause.has(i)?'aip':''} ${aiRep.has(i)?'air':''} ${aiSlow.has(i)?'ais':''}" onclick="tapWord(${i})">${esc(w)}</span>`).join(' ');
+ $('ptext').innerHTML=words.map((w,i)=>`<span class="w ${errs.has(i)?'err':''} ${phase=='score'&&i==lastIdx?'last':''} ${phase=='score'&&i>lastIdx?'after':''} ${aiPause.has(i)?'aip':''} ${aiRep.has(i)?'air':''} ${aiSlow.has(i)?'ais':''} ${aiActiveWord===i?'read-along-active':''}" onclick="tapWord(${i})">${esc(w)}</span>`).join(' ');
+}
+function setReadAlongView(view){
+ const imageSelected=view!=='text';
+ $('passageReadalong').classList.toggle('show-image',imageSelected);
+ $('passageReadalong').classList.toggle('show-text',!imageSelected);
+ $('readalongImageBtn').setAttribute('aria-pressed',String(imageSelected));
+ $('readalongTextBtn').setAttribute('aria-pressed',String(!imageSelected));
+ $('readalongImageBtn').classList.toggle('sel',imageSelected);
+ $('readalongTextBtn').classList.toggle('sel',!imageSelected);
+}
+function syncReadAlong(e){
+ const player=e.currentTarget,time=player.currentTime||0;
+ const hit=aiWordTimes.findIndex(t=>t&&time>=t.start&&time<=t.end);
+ if(hit!==aiActiveWord){
+  document.querySelectorAll('#ptext .w.read-along-active').forEach(el=>el.classList.remove('read-along-active'));
+  aiActiveWord=hit;
+  if(hit>=0){const el=$('ptext').children[hit];if(el){el.classList.add('read-along-active');el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});}}
+ }
+ if(aiTimelineWords.length){let selected=0;for(let i=0;i<aiTimelineWords.length;i++){if(aiTimelineWords[i].start<=time)selected=i;else break;}showTimelineWord(selected,false);}
+}
+['readAlongAudio','audio'].forEach(id=>['timeupdate','seeked','play'].forEach(eventName=>$(id).addEventListener(eventName,syncReadAlong)));
+function showTimelineWord(index,seek){
+ if(!aiTimelineWords.length)return;
+ index=Math.max(0,Math.min(aiTimelineWords.length-1,Math.round(+index||0)));
+ const target=aiTimelineWords[index],slider=$('wordTimelineSlider');
+ const changed=+slider.value!==index||slider.dataset.ready!=='true';slider.value=String(index);
+ if(changed){slider.setAttribute('aria-valuetext',`الكلمة ${ar(index+1)} من ${ar(aiTimelineWords.length)}: ${target.word}`);$('wordTimelineStatus').textContent=`الكلمة ${ar(index+1)} من ${ar(aiTimelineWords.length)}: «${target.word}»`;slider.dataset.ready='true';}
+ if(seek){const player=$('readAlongAudio');player.currentTime=target.start;const highlight=$('ptext').children[target.index];if(highlight){document.querySelectorAll('#ptext .w.read-along-active').forEach(el=>el.classList.remove('read-along-active'));aiActiveWord=target.index;highlight.classList.add('read-along-active');highlight.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});}}
+}
+function seekReadAlongWord(index){showTimelineWord(index,true);}
+function moveReadAlongWord(delta){seekReadAlongWord((+$('wordTimelineSlider').value||0)+delta);}
+function renderWordTimeline(){
+ aiTimelineWords=aiWordTimes.map((time,index)=>time?{...time,index,word:words[index]}:null).filter(Boolean);
+ const slider=$('wordTimelineSlider');slider.max=String(Math.max(0,aiTimelineWords.length-1));slider.value='0';slider.dataset.ready='false';slider.disabled=aiTimelineWords.length<2;
+ $('wordTimeline').classList.toggle('hidden',!aiTimelineWords.length);
+ if(aiTimelineWords.length)showTimelineWord(0,false);
 }
 function tapWord(i){
  if(phase!='score')return;
@@ -735,7 +784,7 @@ function stopReading(timeUp){
  elapsed=timeUp===true?(timed?60:600):Math.max(1,(Date.now()-t0)/1000);
  if(rec&&rec.state!='inactive')rec.stop();
  phase='score';
- if(validPassageImage(P&&P.image)){$('ptext').classList.remove('hidden');$('ptextToggle').textContent='إخفاء كلمات التقييم';}
+ $('ptext').classList.remove('hidden');
  $('behaviorReviewWrap').classList.remove('hidden');$('behaviorReviewed').checked=false;
  $('stopBtn').classList.add('hidden');$('sbtns').classList.remove('hidden');
  if(timeUp!==true&&confirm('هل قرأ الطالب النص كاملًا حتى آخر كلمة؟')){
@@ -821,6 +870,9 @@ function alignAI(Pw,H){
 function applyAI(hw,text){
  hw=hw.filter(w=>normAr(w.word));
  const ops=alignAI(words.map(normAr),hw.map(w=>normAr(w.word)));
+ aiWordTimes=Array(words.length).fill(null);aiTimelineWords=[];aiActiveWord=-1;
+ ops.forEach(o=>{if(o.p>=0&&o.h>=0&&Number.isFinite(+hw[o.h].start)&&Number.isFinite(+hw[o.h].end))aiWordTimes[o.p]={start:+hw[o.h].start,end:+hw[o.h].end};});
+ renderWordTimeline();
  errs=new Set();aiPause=new Set();aiRep=new Set();aiSlow=new Set();
  let last=-1;ops.forEach(o=>{if(o.op=='m'||o.op=='s')last=o.p;});
  let prevP=-1;
@@ -858,6 +910,7 @@ async function aiAnalyze(){
   let j={};try{j=await r.json();}catch(e){throw new Error('خدمة الذكاء الاصطناعي غير متاحة على هذا الرابط.');}
   if(!r.ok)throw new Error(j.error||'خطأ غير معروف');
   applyAI(j.words||[],j.text||'');
+  if(audioURL){$('readAlongAudio').src=audioURL;$('readAlongAudio').classList.remove('hidden');$('readalongNote').classList.remove('hidden');}
  }catch(e){alert('تعذّر التحليل الآلي: '+e.message+'\nيمكنك متابعة التصحيح يدويًّا.');}
  b.disabled=false;b.textContent='🤖 تحليل بالذكاء الاصطناعي';
 }
