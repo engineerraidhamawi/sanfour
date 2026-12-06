@@ -1535,7 +1535,7 @@ document.addEventListener('keydown',e=>{
 
 /* ========== Home practice mode (child) ========== */
 const HP_KEY='sfp_log';
-let hpD=null,hpP=null,hpW=[],hpT0=0,hpTick=null,hpAud=null,hpAT=null,hpQi=0,hpStage=1;
+let hpD=null,hpP=null,hpW=[],hpT0=0,hpTick=null,hpAud=null,hpAT=null,hpQi=0,hpStage=1,hpHelpIndex=-1,hpHelpTrigger=null,hpHelpRequest=0;
 const hpLog=()=>{try{return Object.assign({stars:0,reads:0,best:{},days:[]},JSON.parse(localStorage.getItem(HP_KEY)||'{}'));}catch(e){return {stars:0,reads:0,best:{},days:[]};}};
 const hpSave=o=>localStorage.setItem(HP_KEY,JSON.stringify(o));
 function hpJourney(log){
@@ -1588,6 +1588,15 @@ function hpJourney(log){
 #hp .hp-stage-hint{margin:8px 0 12px;padding:11px 14px;border-radius:14px;background:#fff8df;color:#65551a;font-size:17px;font-weight:700;line-height:1.6}
 #hp .hp-stage-hint.error{background:#fff0eb;color:#934d3a}
 #hp .hp-skip-step{background:#fff;color:#526b70;border:2px solid #d5dfdc}
+#hp .ptx span[role=button]{cursor:pointer;outline-offset:3px}
+#hp .ptx span.word-help-selected{background:#d9f1ff;outline:2px solid #70bde1}
+#hp .hp-word-help{margin-top:12px;padding:14px;border:2px solid #cde8f2;border-radius:20px;background:linear-gradient(135deg,#f3fbff,#fff9e8)}
+#hp .hp-word-help-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#hp .hp-word-help-title{margin:0;color:#315b78;font-size:20px}
+#hp .hp-word-help-word{font-size:clamp(28px,5vw,38px);font-weight:800;color:#245a77;margin:8px 0;text-align:center}
+#hp .hp-letter-row{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:8px 0 12px;direction:rtl}
+#hp .hp-letter{display:grid;place-items:center;min-width:40px;min-height:44px;padding:4px 8px;border:2px solid #d5e9ef;border-radius:13px;background:#fff;color:#315b78;font-size:23px;font-weight:800}
+#hp .hp-word-speech-hint{min-height:25px;margin:8px 0 0;color:#526b70}
 #hp .hp-story-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
 #hp .hp-story-tile{display:flex;align-items:center;gap:13px;width:100%;min-height:102px;margin:0;padding:12px;background:linear-gradient(135deg,#fff,#fff7e4);color:var(--s);border:2px solid #f4d783;border-radius:22px;text-align:right;box-shadow:0 5px 0 #f0dfa8;transition:transform .18s,box-shadow .18s}
 #hp .hp-story-tile:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 8px 0 #f0dfa8}
@@ -1621,11 +1630,11 @@ function hpJourney(log){
 @media(max-width:600px){#hp .ptx{font-size:24px;padding:14px}#hp .hp-hero{grid-template-columns:1fr;grid-template-areas:'art' 'copy' 'stats';text-align:center;padding:12px}#hp .hp-hero-art{min-height:125px;max-height:145px}#hp .hp-hero-art img{max-height:150px}#hp .hp-hero-line{font-size:17px}#hp .hp-story-copy strong{font-size:18px}#hp .hp-journey{padding:12px 8px}#hp .hp-trail{height:116px;margin:5px 0 0}#hp .hp-stop-icon{width:38px;height:38px;font-size:20px}#hp .hp-trail-stop{min-width:66px}#hp .hp-trail-stop small{font-size:11px;padding:1px 5px}}
 @media(prefers-reduced-motion:reduce){#hp .hp-story-tile,#hp .hp-quiz-progress span,#hp .hp-feedback.good,#hp .opt,#hp .hp-trail-progress{transition:none;animation:none}}
 `;document.head.appendChild(c);})();
-function hpStopAud(){if(hpAud){hpAud.pause();hpAud=null;}clearInterval(hpAT);document.querySelectorAll('#hpTx span.on').forEach(e=>e.classList.remove('on'));const b=$('hpListen');if(b)b.textContent=hpStage===2?'🔊 اقرأ مع سنفور':'🔊 استمع لسنفور';}
+function hpStopAud(){if(hpAud){hpAud.pause();hpAud=null;}if(window.speechSynthesis){window.speechSynthesis.cancel();hpHelpRequest++;}clearInterval(hpAT);document.querySelectorAll('#hpTx span.on').forEach(e=>e.classList.remove('on'));const b=$('hpListen');if(b)b.textContent=hpStage===2?'🔊 اقرأ مع سنفور':'🔊 استمع لسنفور';}
 function hpOpen(d){hpD=d;document.body.insertAdjacentHTML('beforeend','<div id="hp"><div class="wrap" id="hpBody"></div></div>');hpHome();}
 function hpHead(){return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="row"><img src="001_Sanfour_Arabic_Logo_qHa2qU9s.jpg" onerror="this.style.display='none'" style="width:44px;height:44px;border-radius:50%;border:2px solid var(--s)"><b style="font-size:24px">سنفو<span style="color:var(--y)">ر</span></b></div></div>`;}
 function hpHome(){
- hpStopAud();clearInterval(hpTick);
+ hpHelpRequest++;hpHelpIndex=-1;hpHelpTrigger=null;hpStopAud();clearInterval(hpTick);
  const lg=hpLog(),list=PASSAGES.filter(p=>p.grade==hpD.g&&p.level<=hpD.l).sort((a,b)=>b.level-a.level);
  $('hpBody').innerHTML=hpHead()+`<div class="hp-hero"><div class="hp-hero-copy"><span class="hp-welcome-chip">✨ مغامرة سنفور</span><h2>مرحبًا يا ${esc(hpD.n)}!</h2><p class="hp-hero-line">كل قصة تقرؤها تفتح لك طريقًا جديدًا 🌟</p></div><div class="hp-hero-art"><img src="sanfour-adventure.svg" alt="" aria-hidden="true"></div><div class="stats hp-stat-row">${stat('نجومك ⭐',ar(lg.stars))+stat('أيام التدريب 🔥',ar(lg.days.length))+stat('مرات القراءة 📖',ar(lg.reads))}</div></div>
 ${hpJourney(lg)}
@@ -1634,11 +1643,11 @@ ${hpJourney(lg)}
  window.scrollTo(0,0);$('hp').scrollTop=0;
 }
 function hpRead(id){
- hpStopAud();clearInterval(hpTick);
+ hpHelpRequest++;hpHelpIndex=-1;hpHelpTrigger=null;hpStopAud();clearInterval(hpTick);
  hpP=PASSAGES.find(p=>p.id==id);if(!hpP)return;
  hpW=hpP.text.trim().split(/\s+/);hpStage=1;
  $('hpBody').innerHTML=hpHead()+`<div class="hp-story-toolbar"><button class="alt small" onclick="hpHome()">🏠 القصص</button><button class="hp-download" onclick="downloadPassageImage(hpP)">🖼️ تنزيل القصة كصورة</button></div>
-<div class="card"><div class="row" style="justify-content:space-between"><div><span class="story-chip">📚 مغامرة سنفور</span><h2 style="margin:6px 0 0">${esc(hpP.title)}</h2></div><span class="hpTm" id="hpTm">${ar(0)}</span></div><p class="note">💡 نتدرّب معًا على ثلاث خطوات: استمع، اقرأ مع سنفور، ثم اقرأ وحدك.</p><ol class="hp-reading-steps" id="hpReadingSteps" aria-label="خطوات القراءة"></ol><p class="hp-stage-hint" id="hpStageHint" aria-live="polite"></p><div class="ptx" id="hpTx">${hpW.map(w=>`<span>${esc(w)}</span>`).join(' ')}</div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><div><span class="story-chip">📚 مغامرة سنفور</span><h2 style="margin:6px 0 0">${esc(hpP.title)}</h2></div><span class="hpTm" id="hpTm">${ar(0)}</span></div><p class="note">💡 نتدرّب معًا على ثلاث خطوات: استمع، اقرأ مع سنفور، ثم اقرأ وحدك. اضغط على كلمة إذا احتجت مساعدة، واستخدم الأسهم للتنقل بين الكلمات.</p><ol class="hp-reading-steps" id="hpReadingSteps" aria-label="خطوات القراءة"></ol><p class="hp-stage-hint" id="hpStageHint" aria-live="polite"></p><div class="ptx" id="hpTx">${hpW.map((w,i)=>`<span role="button" tabindex="${i===0?0:-1}" aria-label="مساعدة في كلمة ${esc(w)}" aria-expanded="false" aria-controls="hpWordHelp" onclick="hpWordHelp(${i},this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hpWordHelp(${i},this)}else if(event.key==='ArrowRight'){event.preventDefault();hpFocusWord(${i-1})}else if(event.key==='ArrowLeft'){event.preventDefault();hpFocusWord(${i+1})}else if(event.key==='Escape'){hpCloseWordHelp()}">${esc(w)}</span>`).join(' ')}</div><div class="hp-word-help hidden" id="hpWordHelp" aria-labelledby="hpWordHelpTitle"><div class="hp-word-help-head"><h3 class="hp-word-help-title" id="hpWordHelpTitle">مساعدة سنفور للكلمة</h3><button class="alt small" type="button" onclick="hpCloseWordHelp()">إغلاق</button></div><p class="hp-word-help-word" id="hpHelpWord"></p><p class="note" style="text-align:center;margin:4px 0">اقرأ الحروف واحدًا واحدًا مع حركاتها:</p><div class="hp-letter-row" id="hpLetterRow" aria-label="حروف الكلمة"></div><div class="row" style="justify-content:center"><button type="button" class="yellow" onclick="hpSpeakWord()">🔊 اسمع الكلمة ببطء</button></div><p class="hp-word-speech-hint" id="hpWordSpeechHint" role="status" aria-live="polite"></p></div></div>
 <div class="row" id="hpCtl"><button class="yellow" id="hpListen" onclick="hpListen()">🔊 استمع لسنفور</button><button class="hp-skip-step hidden" id="hpSkip" onclick="hpSkipStep()">تجاوز الصوت</button><button class="hidden" id="hpGo" onclick="hpStart()">▶️ ابدأ القراءة وحدك</button><button class="coral hidden" id="hpStop" onclick="hpStop()">⏹ انتهيت!</button></div><div id="hpRes"></div>`;
  hpSetStage(1);
  $('hp').scrollTop=0;
@@ -1649,9 +1658,35 @@ function hpSetStage(stage){
  const hint=$('hpStageHint');if(hint){hint.classList.remove('error');hint.textContent=hints[stage-1];}
  const listen=$('hpListen'),go=$('hpGo'),skip=$('hpSkip');if(listen)listen.classList.toggle('hidden',stage===3);if(go)go.classList.toggle('hidden',stage!==3);if(skip)skip.classList.add('hidden');if(listen)listen.textContent=stage===2?'🔊 اقرأ مع سنفور':'🔊 استمع لسنفور';const nextControl=stage===3?go:listen;if(nextControl)nextControl.focus();
 }
+function hpFocusWord(index,updateOpenHelp=true){const words=document.querySelectorAll('#hpTx span[role="button"]');if(!words.length)return;const next=(index+words.length)%words.length;words.forEach((word,i)=>word.tabIndex=i===next?0:-1);words[next].focus();const panel=$('hpWordHelp');if(updateOpenHelp&&panel&&!panel.classList.contains('hidden'))hpWordHelp(next,words[next]);}
+function hpWordHelp(index,trigger){
+ hpStopAud();hpHelpRequest++;hpHelpIndex=index;hpHelpTrigger=trigger;
+ document.querySelectorAll('#hpTx span[role="button"]').forEach((el,i)=>{const selected=i===index;el.classList.toggle('word-help-selected',selected);el.setAttribute('aria-expanded',selected?'true':'false');});hpFocusWord(index,false);
+ const word=hpW[index]||'';if(!word)return;$('hpHelpWord').textContent=word;
+ const marks=/[\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF]/,letters=[];
+ for(const ch of Array.from(word)){if(/[،؛.!؟…]/.test(ch))continue;if(marks.test(ch)&&letters.length)letters[letters.length-1]+=ch;else letters.push(ch);}
+ $('hpLetterRow').innerHTML=letters.map(ch=>`<span class="hp-letter">${esc(ch)}</span>`).join('');$('hpWordSpeechHint').textContent='';$('hpWordHelp').classList.remove('hidden');
+}
+function hpFindArabicVoice(synth){return synth.getVoices().find(v=>/^ar([_-]|$)/i.test(v.lang))||null;}
+function hpWaitForArabicVoice(synth){
+ const ready=hpFindArabicVoice(synth);if(ready)return Promise.resolve(ready);if(!synth.addEventListener)return Promise.resolve(null);
+ return new Promise(resolve=>{let settled=false,timer;const finish=voice=>{if(settled)return;settled=true;clearTimeout(timer);synth.removeEventListener('voiceschanged',check);resolve(voice||hpFindArabicVoice(synth));};const check=()=>{const voice=hpFindArabicVoice(synth);if(voice)finish(voice);};timer=setTimeout(()=>finish(null),1200);synth.addEventListener('voiceschanged',check);synth.getVoices();check();});
+}
+async function hpSpeakWord(){
+ const hint=$('hpWordSpeechHint'),panel=$('hpWordHelp'),index=hpHelpIndex,trigger=hpHelpTrigger,request=hpHelpRequest,word=hpW[index];if(!word||!panel||panel.classList.contains('hidden'))return;
+ const isActive=()=>request===hpHelpRequest&&hpHelpIndex===index&&hpHelpTrigger===trigger&&panel===$('hpWordHelp')&&!panel.classList.contains('hidden');
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){hint.textContent='الصوت البطيء غير متاح على هذا الجهاز؛ جرّب قراءة الحروف الظاهرة.';return;}
+ const synth=window.speechSynthesis;if(synth.speaking){synth.cancel();hpHelpRequest++;hint.textContent='تم إيقاف صوت الكلمة.';return;}let voice=hpFindArabicVoice(synth);if(!voice){hint.textContent='جارٍ تجهيز الصوت العربي…';voice=await hpWaitForArabicVoice(synth);if(!isActive())return;}
+ if(!voice){hint.textContent='لا يتوفر صوت عربي على هذا الجهاز الآن؛ جرّب قراءة الحروف الظاهرة.';return;}
+ synth.cancel();const utterance=new SpeechSynthesisUtterance(word);utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=.68;utterance.pitch=1.04;
+ utterance.onend=()=>{if(isActive())hint.textContent='أحسنت! خذ وقتك واقرأ الكلمة مرة أخرى.';};utterance.onerror=()=>{if(isActive())hint.textContent='تعذّر تشغيل صوت الكلمة. جرّب قراءة الحروف الظاهرة.';};
+ hint.textContent='سنفور يقرأها ببطء…';synth.speak(utterance);
+}
+function hpCloseWordHelp(restoreFocus=true){hpHelpRequest++;if(window.speechSynthesis)window.speechSynthesis.cancel();const panel=$('hpWordHelp');if(panel)panel.classList.add('hidden');if(hpHelpTrigger){hpHelpTrigger.classList.remove('word-help-selected');hpHelpTrigger.setAttribute('aria-expanded','false');if(restoreFocus)hpHelpTrigger.focus();}hpHelpTrigger=null;hpHelpIndex=-1;}
 function hpSkipStep(){if(hpStage<3)hpSetStage(hpStage+1);}
 function hpListen(){
  if(hpAud){hpStopAud();return;}
+ if($('hpWordHelp')&&!$('hpWordHelp').classList.contains('hidden'))hpCloseWordHelp(false);
  const playedStage=hpStage;
  const hint=$('hpStageHint');if(hint){hint.classList.remove('error');hint.textContent=playedStage===1?'استمع إلى القصة، وتابع الكلمات المضيئة.':'شغّل القصة مرة أخرى واقرأ الكلمات بصوتك مع سنفور.';}
  hpAud=new Audio(hpP.id+'.mp3');
@@ -1697,7 +1732,7 @@ window.addParentCard=function(){
  _apc7();
  if(!profSid||$('hpCard'))return;
  const last=getHist().find(r=>r.sid==profSid&&r.grade),g=last?last.grade:grade,l=last?last.level:level;
- $('prBody').insertAdjacentHTML('afterbegin',`<div class="card" id="hpCard"><h2>🏠 التدريب في البيت</h2><p class="note">رابط للطفل يتدرّب به في البيت: يستمع لسنفور، يقرأ معه مع تظليل الكلمات، ثم يقرأ وحده ويجيب عن الأسئلة. لا يُسجَّل الصوت، ولا تُرسل النتائج إلى العيادة.</p><div class="row"><select id="hpG">${[1,2,3,4,5,6].map(x=>`<option value="${x}" ${x==g?'selected':''}>الصف ${GN[x]}</option>`).join('')}</select><select id="hpL">${[1,2,3].map(x=>`<option value="${x}" ${x==l?'selected':''}>المستوى ${ar(x)} · ${LN[x]}</option>`).join('')}</select></div><div class="row" style="margin-top:8px"><button onclick="window.open(hpLinkNow(),'_blank')">فتح التدريب</button><button class="yellow" onclick="hpShare()">مشاركة عبر واتساب</button><button class="alt" onclick="hpCopy()">نسخ الرابط</button></div></div>`);
+ $('prBody').insertAdjacentHTML('afterbegin',`<div class="card" id="hpCard"><h2>🏠 التدريب في البيت</h2><p class="note">رابط للطفل يتدرّب به في البيت: يستمع لسنفور، يقرأ معه مع تظليل الكلمات، ثم يقرأ وحده ويجيب عن الأسئلة. يمكنه الضغط على كلمة لمراجعة حروفها وطلب نطقها ببطء. لا يُسجَّل صوت الطفل ولا تُرسل قراءته إلى العيادة.</p><div class="row"><select id="hpG">${[1,2,3,4,5,6].map(x=>`<option value="${x}" ${x==g?'selected':''}>الصف ${GN[x]}</option>`).join('')}</select><select id="hpL">${[1,2,3].map(x=>`<option value="${x}" ${x==l?'selected':''}>المستوى ${ar(x)} · ${LN[x]}</option>`).join('')}</select></div><div class="row" style="margin-top:8px"><button onclick="window.open(hpLinkNow(),'_blank')">فتح التدريب</button><button class="yellow" onclick="hpShare()">مشاركة عبر واتساب</button><button class="alt" onclick="hpCopy()">نسخ الرابط</button></div></div>`);
 };
  
  /* ========== Start ========== */
