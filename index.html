@@ -1535,7 +1535,7 @@ document.addEventListener('keydown',e=>{
 
 /* ========== Home practice mode (child) ========== */
 const HP_KEY='sfp_log';
-let hpD=null,hpP=null,hpW=[],hpT0=0,hpTick=null,hpAud=null,hpAT=null,hpQi=0;
+let hpD=null,hpP=null,hpW=[],hpT0=0,hpTick=null,hpAud=null,hpAT=null,hpQi=0,hpStage=1;
 const hpLog=()=>{try{return Object.assign({stars:0,reads:0,best:{},days:[]},JSON.parse(localStorage.getItem(HP_KEY)||'{}'));}catch(e){return {stars:0,reads:0,best:{},days:[]};}};
 const hpSave=o=>localStorage.setItem(HP_KEY,JSON.stringify(o));
 function hpJourney(log){
@@ -1578,6 +1578,16 @@ function hpJourney(log){
 #hp .hp-trail-stop.current .hp-stop-icon{outline:3px solid #71cdb6;outline-offset:3px;transform:scale(1.08);filter:none;opacity:1}
 #hp .hp-trail-stop small{font-weight:800;color:#526b70;background:rgba(255,255,255,.88);border-radius:999px;padding:1px 7px;white-space:nowrap}
 #hp .hp-journey-note{margin:0;color:#526b70;font-size:15px}
+#hp .hp-reading-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:12px 0}
+#hp .hp-reading-step{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:6px 9px;border:2px solid #e4e9e7;border-radius:14px;background:#f7f9f8;color:#63747a;font-weight:800;text-align:center}
+#hp .hp-reading-step .hp-step-number{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#e2e8e5;font-size:14px}
+#hp .hp-reading-step.done{border-color:#a9dfca;background:#edf9f2;color:#26705b}
+#hp .hp-reading-step.done .hp-step-number{background:#a9dfca;color:#174e3d}
+#hp .hp-reading-step.active{border-color:#73c9b3;background:#eaf8f4;color:#176d68;box-shadow:0 3px 0 rgba(53,181,158,.13)}
+#hp .hp-reading-step.active .hp-step-number{background:#35b59e;color:#fff}
+#hp .hp-stage-hint{margin:8px 0 12px;padding:11px 14px;border-radius:14px;background:#fff8df;color:#65551a;font-size:17px;font-weight:700;line-height:1.6}
+#hp .hp-stage-hint.error{background:#fff0eb;color:#934d3a}
+#hp .hp-skip-step{background:#fff;color:#526b70;border:2px solid #d5dfdc}
 #hp .hp-story-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
 #hp .hp-story-tile{display:flex;align-items:center;gap:13px;width:100%;min-height:102px;margin:0;padding:12px;background:linear-gradient(135deg,#fff,#fff7e4);color:var(--s);border:2px solid #f4d783;border-radius:22px;text-align:right;box-shadow:0 5px 0 #f0dfa8;transition:transform .18s,box-shadow .18s}
 #hp .hp-story-tile:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 8px 0 #f0dfa8}
@@ -1611,7 +1621,7 @@ function hpJourney(log){
 @media(max-width:600px){#hp .ptx{font-size:24px;padding:14px}#hp .hp-hero{grid-template-columns:1fr;grid-template-areas:'art' 'copy' 'stats';text-align:center;padding:12px}#hp .hp-hero-art{min-height:125px;max-height:145px}#hp .hp-hero-art img{max-height:150px}#hp .hp-hero-line{font-size:17px}#hp .hp-story-copy strong{font-size:18px}#hp .hp-journey{padding:12px 8px}#hp .hp-trail{height:116px;margin:5px 0 0}#hp .hp-stop-icon{width:38px;height:38px;font-size:20px}#hp .hp-trail-stop{min-width:66px}#hp .hp-trail-stop small{font-size:11px;padding:1px 5px}}
 @media(prefers-reduced-motion:reduce){#hp .hp-story-tile,#hp .hp-quiz-progress span,#hp .hp-feedback.good,#hp .opt,#hp .hp-trail-progress{transition:none;animation:none}}
 `;document.head.appendChild(c);})();
-function hpStopAud(){if(hpAud){hpAud.pause();hpAud=null;}clearInterval(hpAT);document.querySelectorAll('#hpTx span.on').forEach(e=>e.classList.remove('on'));const b=$('hpListen');if(b)b.textContent='🔊 استمع لسنفور';}
+function hpStopAud(){if(hpAud){hpAud.pause();hpAud=null;}clearInterval(hpAT);document.querySelectorAll('#hpTx span.on').forEach(e=>e.classList.remove('on'));const b=$('hpListen');if(b)b.textContent=hpStage===2?'🔊 اقرأ مع سنفور':'🔊 استمع لسنفور';}
 function hpOpen(d){hpD=d;document.body.insertAdjacentHTML('beforeend','<div id="hp"><div class="wrap" id="hpBody"></div></div>');hpHome();}
 function hpHead(){return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="row"><img src="001_Sanfour_Arabic_Logo_qHa2qU9s.jpg" onerror="this.style.display='none'" style="width:44px;height:44px;border-radius:50%;border:2px solid var(--s)"><b style="font-size:24px">سنفو<span style="color:var(--y)">ر</span></b></div></div>`;}
 function hpHome(){
@@ -1626,23 +1636,33 @@ ${hpJourney(lg)}
 function hpRead(id){
  hpStopAud();clearInterval(hpTick);
  hpP=PASSAGES.find(p=>p.id==id);if(!hpP)return;
- hpW=hpP.text.trim().split(/\s+/);
+ hpW=hpP.text.trim().split(/\s+/);hpStage=1;
  $('hpBody').innerHTML=hpHead()+`<div class="hp-story-toolbar"><button class="alt small" onclick="hpHome()">🏠 القصص</button><button class="hp-download" onclick="downloadPassageImage(hpP)">🖼️ تنزيل القصة كصورة</button></div>
-<div class="card"><div class="row" style="justify-content:space-between"><div><span class="story-chip">📚 مغامرة سنفور</span><h2 style="margin:6px 0 0">${esc(hpP.title)}</h2></div><span class="hpTm" id="hpTm">${ar(0)}</span></div><p class="note">💡 استمع أولًا لسنفور، ثم اقرأ القصة بصوت مرتفع.</p><div class="ptx" id="hpTx">${hpW.map(w=>`<span>${esc(w)}</span>`).join(' ')}</div></div>
-<div class="row" id="hpCtl"><button class="yellow" id="hpListen" onclick="hpListen()">🔊 استمع لسنفور</button><button id="hpGo" onclick="hpStart()">▶️ ابدأ القراءة</button><button class="coral hidden" id="hpStop" onclick="hpStop()">⏹ انتهيت!</button></div><div id="hpRes"></div>`;
+<div class="card"><div class="row" style="justify-content:space-between"><div><span class="story-chip">📚 مغامرة سنفور</span><h2 style="margin:6px 0 0">${esc(hpP.title)}</h2></div><span class="hpTm" id="hpTm">${ar(0)}</span></div><p class="note">💡 نتدرّب معًا على ثلاث خطوات: استمع، اقرأ مع سنفور، ثم اقرأ وحدك.</p><ol class="hp-reading-steps" id="hpReadingSteps" aria-label="خطوات القراءة"></ol><p class="hp-stage-hint" id="hpStageHint" aria-live="polite"></p><div class="ptx" id="hpTx">${hpW.map(w=>`<span>${esc(w)}</span>`).join(' ')}</div></div>
+<div class="row" id="hpCtl"><button class="yellow" id="hpListen" onclick="hpListen()">🔊 استمع لسنفور</button><button class="hp-skip-step hidden" id="hpSkip" onclick="hpSkipStep()">تجاوز الصوت</button><button class="hidden" id="hpGo" onclick="hpStart()">▶️ ابدأ القراءة وحدك</button><button class="coral hidden" id="hpStop" onclick="hpStop()">⏹ انتهيت!</button></div><div id="hpRes"></div>`;
+ hpSetStage(1);
  $('hp').scrollTop=0;
 }
+function hpSetStage(stage){
+ hpStage=stage;const titles=['استمع','اقرأ مع سنفور','اقرأ وحدك'],hints=['استمع إلى القصة، وتابع الكلمات المضيئة.','شغّل القصة مرة أخرى واقرأ الكلمات بصوتك مع سنفور.','أحسنت! الآن اقرأ القصة وحدك وعلى راحتك.'];
+ const list=$('hpReadingSteps');if(list)list.innerHTML=titles.map((title,i)=>`<li class="hp-reading-step ${i+1===stage?'active':i+1<stage?'done':''}" ${i+1===stage?'aria-current="step"':''}><span class="hp-step-number">${i+1<stage?'✓':ar(i+1)}</span><span>${title}</span></li>`).join('');
+ const hint=$('hpStageHint');if(hint){hint.classList.remove('error');hint.textContent=hints[stage-1];}
+ const listen=$('hpListen'),go=$('hpGo'),skip=$('hpSkip');if(listen)listen.classList.toggle('hidden',stage===3);if(go)go.classList.toggle('hidden',stage!==3);if(skip)skip.classList.add('hidden');if(listen)listen.textContent=stage===2?'🔊 اقرأ مع سنفور':'🔊 استمع لسنفور';const nextControl=stage===3?go:listen;if(nextControl)nextControl.focus();
+}
+function hpSkipStep(){if(hpStage<3)hpSetStage(hpStage+1);}
 function hpListen(){
  if(hpAud){hpStopAud();return;}
+ const playedStage=hpStage;
+ const hint=$('hpStageHint');if(hint){hint.classList.remove('error');hint.textContent=playedStage===1?'استمع إلى القصة، وتابع الكلمات المضيئة.':'شغّل القصة مرة أخرى واقرأ الكلمات بصوتك مع سنفور.';}
  hpAud=new Audio(hpP.id+'.mp3');
  const wts=hpW.map(w=>w.replace(/[\u064B-\u0652\u0670]/g,'').length+2),tot=wts.reduce((a,b)=>a+b,0),cum=[];let s=0;wts.forEach(x=>{s+=x;cum.push(s/tot);});
- hpAud.onerror=()=>{hpStopAud();alert('التسجيل غير متاح لهذه القصة.');};
- hpAud.onended=hpStopAud;
- hpAud.play().then(()=>{$('hpListen').textContent='⏹ إيقاف';hpAT=setInterval(()=>{if(!hpAud||!hpAud.duration)return;const f=hpAud.currentTime/hpAud.duration;let i=cum.findIndex(c=>c>=f);if(i<0)i=hpW.length-1;document.querySelectorAll('#hpTx span').forEach((e,k)=>e.classList.toggle('on',k==i));},120);}).catch(()=>{hpStopAud();alert('تعذّر تشغيل الصوت.');});
+ hpAud.onerror=()=>{hpStopAud();const hint=$('hpStageHint'),skip=$('hpSkip');if(hint){hint.classList.add('error');hint.textContent='لم نتمكن من تشغيل الصوت الآن. يمكنك المحاولة مرة أخرى أو تخطي هذه الخطوة.';}if(skip){skip.textContent=playedStage===1?'تجاوز الاستماع':'تجاوز القراءة مع سنفور';skip.classList.remove('hidden');}};
+ hpAud.onended=()=>{hpStopAud();if(hpStage===playedStage&&playedStage<3)hpSetStage(playedStage+1);};
+ hpAud.play().then(()=>{$('hpListen').textContent='⏹ إيقاف';hpAT=setInterval(()=>{if(!hpAud||!hpAud.duration)return;const f=hpAud.currentTime/hpAud.duration;let i=cum.findIndex(c=>c>=f);if(i<0)i=hpW.length-1;document.querySelectorAll('#hpTx span').forEach((e,k)=>e.classList.toggle('on',k==i));},120);}).catch(()=>{hpStopAud();const hint=$('hpStageHint'),skip=$('hpSkip');if(hint){hint.classList.add('error');hint.textContent='تعذّر تشغيل الصوت الآن. يمكنك المحاولة مرة أخرى أو تخطي هذه الخطوة.';}if(skip){skip.textContent=playedStage===1?'تجاوز الاستماع':'تجاوز القراءة مع سنفور';skip.classList.remove('hidden');}});
 }
 function hpStart(){
  hpStopAud();hpT0=Date.now();
- $('hpGo').classList.add('hidden');$('hpListen').classList.add('hidden');$('hpStop').classList.remove('hidden');$('hpRes').innerHTML='';
+ $('hpGo').classList.add('hidden');$('hpListen').classList.add('hidden');$('hpStop').classList.remove('hidden');$('hpRes').innerHTML='';$('hpStop').focus();
  hpTick=setInterval(()=>{const s=Math.floor((Date.now()-hpT0)/1000);$('hpTm').textContent=ar(s);if(s>=600)hpStop();},250);
 }
 function hpStop(){
@@ -1652,7 +1672,7 @@ function hpStop(){
  const msg=prev?(secs<prev?`🚀 أسرع من أفضل مرة بـ ${ar(prev-secs)} ثانية!`:'💪 كل قراءة تجعلك أقوى. جرّب مرة أخرى!'):'🌟 هذه أول مرة تقرأ هذه القصة!';
  $('hpCtl').classList.add('hidden');
  $('hpRes').innerHTML=`<div class="card" style="text-align:center"><p style="font-size:56px;margin:0">👏</p><h2 style="font-size:28px">أحسنت يا ${esc(hpD.n)}!</h2><p style="font-size:22px;margin:0">قرأت القصة في ${ar(secs)} ثانية</p><p style="font-size:20px">${msg}</p><p style="font-size:20px;font-weight:700">+⭐ نجمة جديدة</p></div><div class="row"><button onclick="hpRead('${hpP.id}')">🔁 اقرأ مرة أخرى</button>${(hpP.questions||[]).length?'<button class="yellow" onclick="hpQ(0)">❓ أسئلة القصة</button>':''}<button class="alt" onclick="hpHome()">🏠 قصص أخرى</button></div>`;
- $('hpRes').scrollIntoView({behavior:'smooth'});
+ $('hpRes').scrollIntoView({behavior:'smooth'});$('hpRes').querySelector('button')?.focus();
 }
 function hpQ(i){
  hpQi=i;const qs=hpP.questions||[],q=qs[i];
@@ -1677,7 +1697,7 @@ window.addParentCard=function(){
  _apc7();
  if(!profSid||$('hpCard'))return;
  const last=getHist().find(r=>r.sid==profSid&&r.grade),g=last?last.grade:grade,l=last?last.level:level;
- $('prBody').insertAdjacentHTML('afterbegin',`<div class="card" id="hpCard"><h2>🏠 التدريب في البيت</h2><p class="note">رابط للطفل يتدرّب به في البيت: يستمع لسنفور، ويقرأ مع مؤقّت، ويجيب عن الأسئلة. لا يُسجَّل الصوت، ولا تُرسل النتائج إلى العيادة.</p><div class="row"><select id="hpG">${[1,2,3,4,5,6].map(x=>`<option value="${x}" ${x==g?'selected':''}>الصف ${GN[x]}</option>`).join('')}</select><select id="hpL">${[1,2,3].map(x=>`<option value="${x}" ${x==l?'selected':''}>المستوى ${ar(x)} · ${LN[x]}</option>`).join('')}</select></div><div class="row" style="margin-top:8px"><button onclick="window.open(hpLinkNow(),'_blank')">فتح التدريب</button><button class="yellow" onclick="hpShare()">مشاركة عبر واتساب</button><button class="alt" onclick="hpCopy()">نسخ الرابط</button></div></div>`);
+ $('prBody').insertAdjacentHTML('afterbegin',`<div class="card" id="hpCard"><h2>🏠 التدريب في البيت</h2><p class="note">رابط للطفل يتدرّب به في البيت: يستمع لسنفور، يقرأ معه مع تظليل الكلمات، ثم يقرأ وحده ويجيب عن الأسئلة. لا يُسجَّل الصوت، ولا تُرسل النتائج إلى العيادة.</p><div class="row"><select id="hpG">${[1,2,3,4,5,6].map(x=>`<option value="${x}" ${x==g?'selected':''}>الصف ${GN[x]}</option>`).join('')}</select><select id="hpL">${[1,2,3].map(x=>`<option value="${x}" ${x==l?'selected':''}>المستوى ${ar(x)} · ${LN[x]}</option>`).join('')}</select></div><div class="row" style="margin-top:8px"><button onclick="window.open(hpLinkNow(),'_blank')">فتح التدريب</button><button class="yellow" onclick="hpShare()">مشاركة عبر واتساب</button><button class="alt" onclick="hpCopy()">نسخ الرابط</button></div></div>`);
 };
  
  /* ========== Start ========== */

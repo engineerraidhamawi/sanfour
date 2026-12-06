@@ -44,7 +44,7 @@ An Arabic, right-to-left web app that helps doctors, reading specialists and tea
 - **Parent weekly report:** a preview-first, revocable link (WhatsApp / copy) containing only a summary snapshot; expires after 7 days
 
 ### Child experience
-- Colorful home-practice story cards, a star-and-progress welcome panel, an illustrated Sanfour adventure backdrop, a reading journey with gentle milestones, a highlighted reading page, and encouraging answer feedback
+- Colorful home-practice story cards, a star-and-progress welcome panel, an illustrated Sanfour adventure backdrop, a reading journey with gentle milestones, and a three-step reading flow: listen to a model, read along with word highlighting, then read independently
 - **Download a passage as an illustrated PNG:** creates a printable, right-to-left story page with Sanfour branding and original book/star drawings; no external image service is used
 
 ### Security & admin
