@@ -234,7 +234,7 @@ td,th{padding:8px;border-bottom:1px solid #eee;text-align:right}
 
 <section id="read" class="hidden">
  <div class="card">
-  <div class="reading-heading"><div><p class="story-doodles" aria-hidden="true">✦　☁　✦　⭐</p><span class="story-chip">📖 قصة اليوم</span><h2 id="ptitle"></h2></div><div class="row"><button class="image-download small" onclick="downloadPassageImage(P)">🖼️ تنزيل القصة كصورة</button><div class="timer" id="timer">٠</div></div></div>
+  <div class="reading-heading"><div><p class="story-doodles" aria-hidden="true">✦　☁　✦　⭐</p><span class="story-chip">📖 قصة اليوم</span><h2 id="ptitle"></h2></div><div class="row"><button type="button" class="alt small" onclick="returnToHome()">🏠 الصفحة الرئيسية</button><button class="image-download small" onclick="downloadPassageImage(P)">🖼️ تنزيل القصة كصورة</button><div class="timer" id="timer">٠</div></div></div>
   <p class="note" id="rnote"></p>
   <div id="readalongSwitch" class="readalong-switch hidden" role="group" aria-label="اختيار عرض القراءة"><button id="readalongImageBtn" type="button" class="alt" aria-pressed="true" onclick="setReadAlongView('image')">🖼️ الصورة</button><button id="readalongTextBtn" type="button" class="alt" aria-pressed="false" onclick="setReadAlongView('text')">📖 الكلمات</button></div>
   <div id="passageReadalong" class="passage-readalong"><img id="pimage" class="passage-photo hidden" alt="صورة صفحة القراءة"><div class="passage" id="ptext"></div></div>
@@ -343,10 +343,19 @@ const studentName=id=>(getStudents().find(x=>x.id==id)||{}).name||'—';
 let grade=2,level=2,P=null,words=[],errs=new Set(),lastIdx=-1,mode='err',phase='idle',t0=0,elapsed=0,tick=null,rec=null,chunks=[],audioURL=null,qi=0,answers=[],R={},dq=[],dImageData='';
 let curSid=localStorage.getItem('sanfour_cur')||'',profSid='';
 let timed=localStorage.getItem('sanfour_timed')==='1';
-let lastBlob=null,aiPause=new Set(),aiRep=new Set(),aiSlow=new Set(),aiTranscript='',aiReportSnapshot=null,aiReportIncluded=false,aiWordTimes=[],aiTimelineWords=[],aiActiveWord=-1;
+let lastBlob=null,aiPause=new Set(),aiRep=new Set(),aiSlow=new Set(),aiTranscript='',aiReportSnapshot=null,aiReportIncluded=false,aiWordTimes=[],aiTimelineWords=[],aiActiveWord=-1,readingAttempt=0;
 const SECTIONS=['home','students','profile','assessment','doctor','rubricSettings','read','result','quiz','done','summary','history','admin','parent'];
 function show(id){SECTIONS.forEach(s=>$(s).classList.toggle('hidden',s!==id));if(id=='profile')addParentCard();window.scrollTo(0,0)}
 function goHome(){renderHome();show('home');}
+function returnToHome(){
+ if(phase==='reading'&&!confirm('ستتوقف القراءة الحالية ولن تُحفظ نتيجتها. هل تريدين العودة للصفحة الرئيسية؟'))return;
+ if(phase==='score'&&!confirm('سيُلغى التقييم الحالي والعلامات غير المحفوظة. هل تريدين العودة للصفحة الرئيسية؟'))return;
+ readingAttempt++;clearInterval(tick);tick=null;
+ if(rec&&rec.state!=='inactive')rec.stop();
+ rec=null;phase='idle';chunks=[];lastBlob=null;
+ $('timer').textContent='٠';$('startBtn').classList.remove('hidden');$('modeT').classList.remove('hidden');$('stopBtn').classList.add('hidden');$('sbtns').classList.add('hidden');$('behaviorReviewWrap').classList.add('hidden');
+ goHome();
+}
 
 /* ========== Students & profile ========== */
 function migrate(){
@@ -760,14 +769,16 @@ function tapWord(i){
 }
 function toggleMode(){mode=mode=='last'?'err':'last';$('modeBtn').classList.toggle('sel',mode=='last');}
 async function startReading(){
- phase='reading';chunks=[];rec=null;lastBlob=null;
+ const attempt=++readingAttempt;phase='reading';chunks=[];rec=null;lastBlob=null;
  try{
   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  rec=new MediaRecorder(stream);
-  rec.ondataavailable=e=>chunks.push(e.data);
-  rec.onstop=()=>{lastBlob=new Blob(chunks,{type:rec.mimeType});audioURL=URL.createObjectURL(lastBlob);stream.getTracks().forEach(t=>t.stop());};
-  rec.start();
- }catch(e){rec=null;}
+  if(attempt!==readingAttempt){stream.getTracks().forEach(t=>t.stop());return;}
+  const recorder=new MediaRecorder(stream);rec=recorder;
+  recorder.ondataavailable=e=>chunks.push(e.data);
+  recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(attempt!==readingAttempt)return;lastBlob=new Blob(chunks,{type:recorder.mimeType});audioURL=URL.createObjectURL(lastBlob);};
+  recorder.start();
+ }catch(e){if(attempt!==readingAttempt)return;rec=null;}
+ if(attempt!==readingAttempt)return;
  t0=Date.now();
  $('startBtn').classList.add('hidden');$('modeT').classList.add('hidden');$('stopBtn').classList.remove('hidden');
  const pre=rec?'🔴 جارٍ التسجيل… ':'التسجيل الصوتي غير متاح، لكن المؤقت يعمل. ';
